@@ -1,18 +1,115 @@
-from flask import jsonify, request, render_template
+from flask import jsonify, request, render_template, redirect, url_for, flash
+from flask_login import login_user, logout_user, login_required, current_user
 from app.admin import admin_bp
 from app import db
-from app.models import Provider, Model, LeaderboardEntry, CompareData
+from app.models import Provider, Model, LeaderboardEntry, CompareData, User
+
+@admin_bp.route('/login', methods=['GET', 'POST'])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for('admin.index'))
+    
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        
+        user = User.query.filter_by(username=username).first()
+        if user and user.check_password(password) and user.is_active:
+            login_user(user)
+            next_page = request.args.get('next')
+            return redirect(next_page or url_for('admin.index'))
+        else:
+            flash('用户名或密码无效', 'error')
+    
+    return render_template('admin/login.html')
+
+@admin_bp.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('admin.login'))
 
 @admin_bp.route('/')
+@login_required
 def index():
     return render_template('admin/index.html')
 
+@admin_bp.route('/users', methods=['GET'])
+@login_required
+def get_users():
+    users = User.query.order_by(User.id).all()
+    return jsonify([u.to_dict() for u in users])
+
+@admin_bp.route('/users/<int:user_id>', methods=['GET'])
+@login_required
+def get_user(user_id):
+    user = User.query.get_or_404(user_id)
+    return jsonify(user.to_dict())
+
+@admin_bp.route('/users', methods=['POST'])
+@login_required
+def create_user():
+    data = request.get_json()
+    if not data or 'username' not in data or 'password' not in data:
+        return jsonify({'error': '用户名和密码是必填项'}), 400
+    
+    existing = User.query.filter_by(username=data['username']).first()
+    if existing:
+        return jsonify({'error': '用户名已存在'}), 400
+    
+    user = User(
+        username=data['username'],
+        email=data.get('email'),
+        is_active=data.get('is_active', True),
+        is_admin=data.get('is_admin', False)
+    )
+    user.set_password(data['password'])
+    db.session.add(user)
+    db.session.commit()
+    return jsonify(user.to_dict()), 201
+
+@admin_bp.route('/users/<int:user_id>', methods=['PUT'])
+@login_required
+def update_user(user_id):
+    user = User.query.get_or_404(user_id)
+    data = request.get_json()
+    
+    if 'username' in data:
+        existing = User.query.filter(User.username == data['username'], User.id != user_id).first()
+        if existing:
+            return jsonify({'error': '用户名已被使用'}), 400
+        user.username = data['username']
+    if 'email' in data:
+        user.email = data['email']
+    if 'is_active' in data:
+        user.is_active = data['is_active']
+    if 'is_admin' in data:
+        user.is_admin = data['is_admin']
+    if 'password' in data and data['password']:
+        user.set_password(data['password'])
+    
+    db.session.commit()
+    return jsonify(user.to_dict())
+
+@admin_bp.route('/users/<int:user_id>', methods=['DELETE'])
+@login_required
+def delete_user(user_id):
+    if current_user.id == user_id:
+        return jsonify({'error': '不能删除自己的账户'}), 400
+    
+    user = User.query.get_or_404(user_id)
+    db.session.delete(user)
+    db.session.commit()
+    return jsonify({'message': '用户已删除'})
+
 @admin_bp.route('/providers', methods=['GET'])
+@login_required
 def get_providers():
     providers = Provider.query.order_by(Provider.name).all()
     return jsonify([p.to_dict() for p in providers])
 
 @admin_bp.route('/providers', methods=['POST'])
+@login_required
 def create_provider():
     data = request.get_json()
     if not data or 'name' not in data:
@@ -34,6 +131,7 @@ def create_provider():
     return jsonify(provider.to_dict()), 201
 
 @admin_bp.route('/providers/<int:provider_id>', methods=['PUT'])
+@login_required
 def update_provider(provider_id):
     provider = Provider.query.get_or_404(provider_id)
     data = request.get_json()
@@ -53,6 +151,7 @@ def update_provider(provider_id):
     return jsonify(provider.to_dict())
 
 @admin_bp.route('/providers/<int:provider_id>', methods=['DELETE'])
+@login_required
 def delete_provider(provider_id):
     provider = Provider.query.get_or_404(provider_id)
     
@@ -64,11 +163,13 @@ def delete_provider(provider_id):
     return jsonify({'message': 'Provider deleted'})
 
 @admin_bp.route('/models', methods=['GET'])
+@login_required
 def get_models():
     models = Model.query.order_by(Model.id).all()
     return jsonify([m.to_dict() for m in models])
 
 @admin_bp.route('/models', methods=['POST'])
+@login_required
 def create_model():
     data = request.get_json()
     if not data or 'name' not in data or 'provider_id' not in data:
@@ -94,6 +195,7 @@ def create_model():
     return jsonify(model.to_dict()), 201
 
 @admin_bp.route('/models/<int:model_id>', methods=['PUT'])
+@login_required
 def update_model(model_id):
     model = Model.query.get_or_404(model_id)
     data = request.get_json()
@@ -119,6 +221,7 @@ def update_model(model_id):
     return jsonify(model.to_dict())
 
 @admin_bp.route('/models/<int:model_id>', methods=['DELETE'])
+@login_required
 def delete_model(model_id):
     model = Model.query.get_or_404(model_id)
     
@@ -130,15 +233,19 @@ def delete_model(model_id):
     return jsonify({'message': 'Model deleted'})
 
 @admin_bp.route('/leaderboard', methods=['GET'])
+@login_required
 def get_leaderboard():
+    from sqlalchemy import func
     entries = LeaderboardEntry.query.order_by(
         LeaderboardEntry.category,
         LeaderboardEntry.with_audio,
-        LeaderboardEntry.elo_rank.asc().nulls_last()
+        func.isnull(LeaderboardEntry.elo_rank),
+        LeaderboardEntry.elo_rank.asc()
     ).all()
     return jsonify([e.to_dict() for e in entries])
 
 @admin_bp.route('/leaderboard', methods=['POST'])
+@login_required
 def create_leaderboard_entry():
     data = request.get_json()
     if not data or 'model_id' not in data or 'category' not in data:
@@ -172,6 +279,7 @@ def create_leaderboard_entry():
     return jsonify(entry.to_dict()), 201
 
 @admin_bp.route('/leaderboard/<int:entry_id>', methods=['PUT'])
+@login_required
 def update_leaderboard_entry(entry_id):
     entry = LeaderboardEntry.query.get_or_404(entry_id)
     data = request.get_json()
@@ -191,6 +299,7 @@ def update_leaderboard_entry(entry_id):
     return jsonify(entry.to_dict())
 
 @admin_bp.route('/leaderboard/<int:entry_id>', methods=['DELETE'])
+@login_required
 def delete_leaderboard_entry(entry_id):
     entry = LeaderboardEntry.query.get_or_404(entry_id)
     db.session.delete(entry)
