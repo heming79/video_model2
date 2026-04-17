@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if category == 't2v' %}Text to Video{% else %}Image to Video{% endif %} Leaderboard - Video Model Comparisons
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">
+    {% if category == 't2v' %}Text to Video{% else %}Image to Video{% endif %} Leaderboard
+    {% if with_audio %}(with Audio){% else %}(No Audio){% endif %}
+</h1>
+<p class="page-subtitle">Top AI {% if category == 't2v' %}Text to Video{% else %}Image to Video{% endif %} models ranked by ELO score</p>
+
+<div class="filters">
+    <div class="filter-group">
+        <label>Category:</label>
+        <div class="radio-group">
+            <div class="radio-option {% if not with_audio %}selected{% endif %}" data-audio="false">No Audio</div>
+            <div class="radio-option {% if with_audio %}selected{% endif %}" data-audio="true">With Audio</div>
+        </div>
+    </div>
+    
+    <div class="filter-group">
+        <label>Weights:</label>
+        <div class="radio-group">
+            <div class="radio-option selected" data-weights="all">All</div>
+            <div class="radio-option" data-weights="open">Open Weights</div>
+        </div>
+    </div>
+    
+    <div class="filter-group">
+        <label>Search:</label>
+        <input type="text" id="search-input" placeholder="Search models...">
+    </div>
+</div>
+
+<div class="chart-container">
+    <table class="leaderboard-table">
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Model</th>
+                <th>ELO Score</th>
+                <th>Price ($/min)</th>
+                <th>Tags</th>
+            </tr>
+        </thead>
+        <tbody id="leaderboard-body">
+            <tr>
+                <td colspan="5">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="faq-section">
+    <div class="section-title">Frequently Asked Questions</div>
+    
+    <div class="faq-item">
+        <div class="faq-question">
+            <span>Which is the best {% if category == 't2v' %}Text to Video{% else %}Image to Video{% endif %} AI model{% if with_audio %} with audio{% endif %}?</span>
+            <span>+</span>
+        </div>
+        <div class="faq-answer" style="display: none;">
+            The top model based on ELO scores from our Video Arena is shown at the top of the leaderboard. ELO scores are derived from blind preference votes where users compare two videos generated from the same prompt without knowing which model produced each.
+        </div>
+    </div>
+    
+    <div class="faq-item">
+        <div class="faq-question">
+            <span>How are {% if category == 't2v' %}Text to Video{% else %}Image to Video{% endif %} models ranked?</span>
+            <span>+</span>
+        </div>
+        <div class="faq-answer" style="display: none;">
+            Models are ranked using an ELO rating system derived from user votes in blind comparisons in the Video Arena. Users compare two videos generated from the same text prompt without knowing which model produced each. This crowdsourced approach provides a more robust evaluation than traditional benchmarks.
+        </div>
+    </div>
+    
+    <div class="faq-item">
+        <div class="faq-question">
+            <span>What is ELO score?</span>
+            <span>+</span>
+        </div>
+        <div class="faq-answer" style="display: none;">
+            ELO is a rating system originally developed for chess, adapted here for AI model comparisons. When a model wins a blind comparison (a user prefers its output over another), its ELO score increases, while the losing model's score decreases. The magnitude of the change depends on the relative ratings of the models before the comparison.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentCategory = '{{ category }}';
+    let currentWithAudio = {{ 'true' if with_audio else 'false' }};
+    let allData = [];
+    
+    function fetchLeaderboard() {
+        const url = `/api/leaderboard/${currentCategory}?with_audio=${currentWithAudio}`;
+        
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                allData = data;
+                renderLeaderboard(data);
+            })
+            .catch(error => {
+                console.error('Error fetching leaderboard:', error);
+                const tbody = document.getElementById('leaderboard-body');
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem; color: #6b7280;">
+                            Failed to load data. Please ensure the database is running and data is imported.<br>
+                            Run <code>python import_data.py</code> to load sample data.
+                        </td>
+                    </tr>
+                `;
+            });
+    }
+    
+    function renderLeaderboard(data) {
+        const tbody = document.getElementById('leaderboard-body');
+        const sortedData = data.filter(m => m.elo_score).sort((a, b) => (a.elo_rank || 999) - (b.elo_rank || 999));
+        
+        if (sortedData.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 2rem; color: #6b7280;">
+                        No data available. Please run <code>python import_data.py</code> to load sample data.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+        
+        const providerColors = {
+            'Alibaba': '#FF6B35',
+            'ByteDance Seed': '#10B981',
+            'KlingAI': '#EF4444',
+            'Skywork AI': '#8B5CF6',
+            'xAI': '#374151',
+            'Vidu': '#06B6D4',
+            'Google': '#4285F4',
+            'PixVerse': '#EC4899',
+            'Runway': '#F59E0B',
+            'Luma Labs': '#6366F1',
+            'MiniMax': '#14B8A6',
+            'Lightricks': '#84CC16',
+            'Hugging Face': '#FFD21E',
+            'Pika Art': '#F97316',
+            'Tencent': '#0052D9',
+            'OpenAI': '#00A67E',
+        };
+        
+        tbody.innerHTML = sortedData.map((model, index) => {
+            const rank = model.elo_rank || (index + 1);
+            let rankClass = 'rank-default';
+            if (rank === 1) rankClass = 'rank-1';
+            else if (rank === 2) rankClass = 'rank-2';
+            else if (rank === 3) rankClass = 'rank-3';
+            
+            const providerName = model.provider_name || 'Unknown';
+            const color = providerColors[providerName] || '#6b7280';
+            
+            const tags = [];
+            if (model.is_open_weight) tags.push('<span class="tag tag-open">Open</span>');
+            if (model.supports_audio) tags.push('<span class="tag tag-audio">Audio</span>');
+            
+            return `
+                <tr>
+                    <td>
+                        <span class="rank-badge ${rankClass}">${rank}</span>
+                    </td>
+                    <td>
+                        <div class="model-info">
+                            <div class="model-logo" style="background-color: ${color}; color: white;">
+                                ${(providerName || '?').substring(0, 2)}
+                            </div>
+                            <div>
+                                <div class="model-name">${model.display_name || model.name}</div>
+                                <div class="model-provider">${providerName}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="elo-score">${model.elo_score || '--'}</span>
+                    </td>
+                    <td>
+                        ${model.price_per_minute ? '$' + model.price_per_minute.toFixed(2) : '--'}
+                    </td>
+                    <td>
+                        ${tags.join(' ')}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+    
+    document.querySelectorAll('.radio-option[data-audio]').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.radio-option[data-audio]').forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+            currentWithAudio = this.dataset.audio === 'true';
+            fetchLeaderboard();
+        });
+    });
+    
+    document.querySelectorAll('.radio-option[data-weights]').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.radio-option[data-weights]').forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+            
+            const weights = this.dataset.weights;
+            let filteredData = allData;
+            
+            if (weights === 'open') {
+                filteredData = allData.filter(m => m.is_open_weight);
+            }
+            
+            renderLeaderboard(filteredData);
+        });
+    });
+    
+    document.getElementById('search-input').addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const filteredData = allData.filter(m => 
+            (m.display_name || m.name).toLowerCase().includes(searchTerm) ||
+            (m.provider_name || '').toLowerCase().includes(searchTerm)
+        );
+        renderLeaderboard(filteredData);
+    });
+    
+    document.querySelectorAll('.faq-question').forEach(question => {
+        question.addEventListener('click', function() {
+            const answer = this.nextElementSibling;
+            const icon = this.querySelector('span:last-child');
+            
+            if (answer.style.display === 'none') {
+                answer.style.display = 'block';
+                icon.textContent = '-';
+            } else {
+                answer.style.display = 'none';
+                icon.textContent = '+';
+            }
+        });
+    });
+    
+    fetchLeaderboard();
+});
+</script>
+{% endblock %}

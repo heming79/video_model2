@@ -1,0 +1,597 @@
+{% extends "base.html" %}
+
+{% block title %}Compare Models - Video Model Comparisons{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Compare Models</h1>
+<p class="page-subtitle">Compare quality ELO, speed, and pricing across text to video, image to video, and audio-enabled video models</p>
+
+<div class="category-tabs" style="margin: 1.5rem 0;">
+    <a href="#" class="category-tab active" data-category="t2v" data-audio="false">Text to Video</a>
+    <a href="#" class="category-tab" data-category="i2v" data-audio="false">Image to Video</a>
+    <a href="#" class="category-tab" data-category="t2v" data-audio="true">Text to Video (with Audio)</a>
+    <a href="#" class="category-tab" data-category="i2v" data-audio="true">Image to Video (with Audio)</a>
+</div>
+
+<div id="compare-content">
+    <div class="chart-container">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title">Video Arena Quality ELO</div>
+                <p style="color: #6b7280; font-size: 0.875rem;">
+                    Relative ELO score of the models as determined by responses from users in Artificial Analysis' Video Arena.
+                </p>
+            </div>
+            <div class="chart-controls">
+                <div class="model-selector" id="elo-model-selector">
+                    <div class="model-selector-trigger" id="elo-selector-trigger">
+                        <span class="model-selector-count" id="elo-selected-count">15 of 26 models</span>
+                        <span class="model-selector-arrow">▼</span>
+                    </div>
+                    <div class="model-selector-dropdown" id="elo-selector-dropdown">
+                        <div class="model-selector-search">
+                            <input type="text" placeholder="Search..." id="elo-search-input">
+                        </div>
+                        <div class="model-selector-actions">
+                            <button class="model-selector-action-btn" data-action="clear">Clear</button>
+                            <button class="model-selector-action-btn" data-action="select-all">Select all</button>
+                            <button class="model-selector-action-btn" data-action="reset">Reset (to default)</button>
+                        </div>
+                        <div class="model-selector-list" id="elo-model-list">
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" id="copy-link-btn-elo">Copy link to this section</button>
+                <button class="btn" id="download-btn-elo">Download chart as image</button>
+            </div>
+        </div>
+        <div id="elo-compare-chart" class="bar-chart">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title">Price ($/min)</div>
+            </div>
+            <div class="chart-controls">
+                <div class="model-selector" id="price-model-selector">
+                    <div class="model-selector-trigger" id="price-selector-trigger">
+                        <span class="model-selector-count" id="price-selected-count">15 of 26 models</span>
+                        <span class="model-selector-arrow">▼</span>
+                    </div>
+                    <div class="model-selector-dropdown" id="price-selector-dropdown">
+                        <div class="model-selector-search">
+                            <input type="text" placeholder="Search..." id="price-search-input">
+                        </div>
+                        <div class="model-selector-actions">
+                            <button class="model-selector-action-btn" data-action="clear">Clear</button>
+                            <button class="model-selector-action-btn" data-action="select-all">Select all</button>
+                            <button class="model-selector-action-btn" data-action="reset">Reset (to default)</button>
+                        </div>
+                        <div class="model-selector-list" id="price-model-list">
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" id="copy-link-btn-price">Copy link to this section</button>
+                <button class="btn" id="download-btn-price">Download chart as image</button>
+            </div>
+        </div>
+        <div id="price-compare-chart" class="bar-chart">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title">Quality vs. Price</div>
+            </div>
+            <div class="chart-controls">
+                <button class="btn" id="copy-link-btn-qp">Copy link to this section</button>
+                <button class="btn" id="download-btn-qp">Download chart as image</button>
+            </div>
+        </div>
+        <div id="quality-price-scatter" style="height: 400px; position: relative;">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">Compare Video Model APIs</div>
+    <p class="page-subtitle" style="margin-bottom: 1rem;">Compare quality ELO, speed, and pricing across text to video API providers</p>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <div class="chart-title">Artificial Analysis Video Arena Quality ELO</div>
+        </div>
+        <div class="bar-chart" id="api-elo-chart">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title">API Generation Time</div>
+                <p style="color: #6b7280; font-size: 0.875rem;">
+                    Generation time: Seconds to generate a 720p, 5s, 24fps video.
+                </p>
+            </div>
+        </div>
+        <div class="bar-chart" id="api-time-chart">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title">API Price</div>
+                <p style="color: #6b7280; font-size: 0.875rem;">
+                    Price: USD per minute of video generation for a 720p, 5s, 24fps video.
+                </p>
+            </div>
+        </div>
+        <div class="bar-chart" id="api-price-chart">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">Detailed Analysis</div>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <div class="chart-title">Quality vs. API Price</div>
+        </div>
+        <div id="quality-api-price-scatter" style="height: 400px; position: relative;">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <div class="chart-title">Quality vs. API Generation Time</div>
+        </div>
+        <div id="quality-api-time-scatter" style="height: 400px; position: relative;">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">Speed Analysis</div>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <div class="chart-title">API Generation Time, Variance</div>
+        </div>
+        <div class="bar-chart" id="variance-chart">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title">API Generation Time, Over Time</div>
+                <p style="color: #6b7280; font-size: 0.875rem;">
+                    Video models & providers compared: Veo 2, Hailuo 2.3, HunyuanVideo-1.5, Kling 3.0 1080p (Pro), Kling 3.0 720p (Standard), Kling 3.0 Omni 1080p (Pro), Kling 3.0 Omni 720p (Standard), LTX-2 Fast, and more.
+                </p>
+            </div>
+        </div>
+        <div id="time-over-time" style="height: 400px; position: relative;">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentCategory = 't2v';
+    let currentWithAudio = false;
+    let allData = [];
+    let selectedModelIds = [];
+    let defaultSelectedIds = [];
+    
+    const barColors = [
+        '#FF6B35', '#4A90E2', '#FF6B6B', '#6B6BBB', 
+        '#8B5CF6', '#EF4444', '#F59E0B', '#10B981',
+        '#6366F1', '#EC4899', '#06B6D4', '#84CC16',
+        '#F97316', '#A855F7', '#14B8A6', '#DB2777',
+        '#0891B2', '#16A34A', '#D97706', '#7C3AED'
+    ];
+    
+    const providerColors = {
+        'Alibaba': '#FF6B35',
+        'Alibaba ATH': '#FF6B35',
+        'ByteDance Seed': '#10B981',
+        'KlingAI': '#EF4444',
+        'Skywork AI': '#8B5CF6',
+        'xAI': '#374151',
+        'Vidu': '#06B6D4',
+        'Google': '#4285F4',
+        'PixVerse': '#EC4899',
+        'Runway': '#F59E0B',
+        'Luma Labs': '#6366F1',
+        'MiniMax': '#14B8A6',
+        'Lightricks': '#84CC16',
+        'Hugging Face': '#FFD21E',
+        'Pika Art': '#F97316',
+        'Tencent': '#0052D9',
+        'OpenAI': '#00A67E'
+    };
+    
+    function getProviderColor(providerName) {
+        return providerColors[providerName] || '#6b7280';
+    }
+    
+    function fetchData() {
+        const url = `/api/leaderboard/${currentCategory}?with_audio=${currentWithAudio}`;
+        
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                allData = data;
+                defaultSelectedIds = data.slice(0, 15).map(m => m.id);
+                selectedModelIds = [...defaultSelectedIds];
+                renderAllCharts(data);
+                populateModelSelectors(data);
+                updateSelectorCounts();
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+                const charts = document.querySelectorAll('.bar-chart, [id$="-scatter"], #time-over-time');
+                charts.forEach(chart => {
+                    if (chart) {
+                        chart.innerHTML = `
+                            <div style="text-align: center; padding: 2rem; color: #6b7280;">
+                                No data available. Please run <code>python import_data.py</code> to load sample data.
+                            </div>
+                        `;
+                    }
+                });
+            });
+    }
+    
+    function getFilteredData() {
+        if (selectedModelIds.length === 0) {
+            return allData;
+        }
+        return allData.filter(m => selectedModelIds.includes(m.id));
+    }
+    
+    function populateModelSelectors(data) {
+        const sortedData = [...data].sort((a, b) => (a.elo_rank || 999) - (b.elo_rank || 999));
+        
+        function createOptions(containerId, searchInputId, listId) {
+            const list = document.getElementById(listId);
+            const searchInput = document.getElementById(searchInputId);
+            
+            if (!list) return;
+            
+            function renderList(filter = '') {
+                const filtered = sortedData.filter(m => 
+                    (m.display_name || m.name).toLowerCase().includes(filter.toLowerCase()) ||
+                    (m.provider_name || '').toLowerCase().includes(filter.toLowerCase())
+                );
+                
+                list.innerHTML = filtered.map(model => {
+                    const isSelected = selectedModelIds.includes(model.id);
+                    const providerName = model.provider_name || 'Unknown';
+                    const color = getProviderColor(providerName);
+                    const initials = (providerName || '?').substring(0, 2).toUpperCase();
+                    
+                    return `
+                        <div class="model-selector-option ${isSelected ? 'selected' : ''}" data-model-id="${model.id}">
+                            <input type="checkbox" class="model-selector-checkbox" ${isSelected ? 'checked' : ''}>
+                            <div class="model-selector-model-info">
+                                <div class="model-selector-logo" style="background-color: ${color};">
+                                    ${initials}
+                                </div>
+                                <span class="model-selector-name">${model.display_name || model.name}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                if (filtered.length === 0) {
+                    list.innerHTML = '<div class="no-results">No models found</div>';
+                }
+                
+                list.querySelectorAll('.model-selector-option').forEach(option => {
+                    option.addEventListener('click', function(e) {
+                        if (e.target.type === 'checkbox') return;
+                        const modelId = parseInt(this.dataset.modelId);
+                        const checkbox = this.querySelector('input[type="checkbox"]');
+                        
+                        if (checkbox.checked) {
+                            checkbox.checked = false;
+                            this.classList.remove('selected');
+                            selectedModelIds = selectedModelIds.filter(id => id !== modelId);
+                        } else {
+                            checkbox.checked = true;
+                            this.classList.add('selected');
+                            if (!selectedModelIds.includes(modelId)) {
+                                selectedModelIds.push(modelId);
+                            }
+                        }
+                        
+                        updateSelectorCounts();
+                        renderAllCharts(getFilteredData());
+                    });
+                    
+                    const checkbox = option.querySelector('input[type="checkbox"]');
+                    checkbox.addEventListener('change', function() {
+                        const modelId = parseInt(option.dataset.modelId);
+                        if (this.checked) {
+                            option.classList.add('selected');
+                            if (!selectedModelIds.includes(modelId)) {
+                                selectedModelIds.push(modelId);
+                            }
+                        } else {
+                            option.classList.remove('selected');
+                            selectedModelIds = selectedModelIds.filter(id => id !== modelId);
+                        }
+                        updateSelectorCounts();
+                        renderAllCharts(getFilteredData());
+                    });
+                });
+            }
+            
+            renderList();
+            
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    renderList(this.value);
+                });
+            }
+        }
+        
+        createOptions('elo-model-selector', 'elo-search-input', 'elo-model-list');
+        createOptions('price-model-selector', 'price-search-input', 'price-model-list');
+    }
+    
+    function updateSelectorCounts() {
+        const selected = selectedModelIds.length;
+        const total = allData.length;
+        const countText = `${selected} of ${total} models`;
+        
+        const eloCount = document.getElementById('elo-selected-count');
+        const priceCount = document.getElementById('price-selected-count');
+        
+        if (eloCount) eloCount.textContent = countText;
+        if (priceCount) priceCount.textContent = countText;
+    }
+    
+    function setupModelSelector(triggerId, dropdownId) {
+        const trigger = document.getElementById(triggerId);
+        const dropdown = document.getElementById(dropdownId);
+        
+        if (!trigger || !dropdown) return;
+        
+        trigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isOpen = dropdown.classList.contains('open');
+            document.querySelectorAll('.model-selector-dropdown').forEach(d => d.classList.remove('open'));
+            document.querySelectorAll('.model-selector-trigger').forEach(t => t.classList.remove('open'));
+            
+            if (!isOpen) {
+                dropdown.classList.add('open');
+                trigger.classList.add('open');
+            }
+        });
+        
+        dropdown.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+        
+        dropdown.querySelectorAll('.model-selector-action-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const action = this.dataset.action;
+                
+                if (action === 'clear') {
+                    selectedModelIds = [];
+                } else if (action === 'select-all') {
+                    selectedModelIds = allData.map(m => m.id);
+                } else if (action === 'reset') {
+                    selectedModelIds = [...defaultSelectedIds];
+                }
+                
+                updateSelectorCounts();
+                populateModelSelectors(allData);
+                renderAllCharts(getFilteredData());
+            });
+        });
+    }
+    
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.model-selector-dropdown').forEach(d => d.classList.remove('open'));
+        document.querySelectorAll('.model-selector-trigger').forEach(t => t.classList.remove('open'));
+    });
+    
+    function renderBarChart(containerId, data, valueKey, label, maxItems = 15) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        const filteredData = data.filter(m => m[valueKey] !== null && m[valueKey] !== undefined);
+        const sortedData = [...filteredData].sort((a, b) => b[valueKey] - a[valueKey]).slice(0, maxItems);
+        
+        if (sortedData.length === 0) {
+            container.innerHTML = '<div style="text-align: center; padding: 2rem; color: #6b7280;">No data available</div>';
+            return;
+        }
+        
+        const maxValue = Math.max(...sortedData.map(m => m[valueKey]));
+        const chartHeight = 320;
+        
+        container.innerHTML = sortedData.map((model, index) => {
+            const value = model[valueKey];
+            const heightPercent = (value / maxValue) * 85;
+            const heightPx = (heightPercent / 100) * chartHeight;
+            const color = barColors[index % barColors.length];
+            const displayValue = valueKey === 'price_per_minute' || valueKey === 'generation_time' 
+                ? value.toFixed(2) 
+                : value;
+            
+            return `
+                <div class="bar-item">
+                    <div class="bar" style="height: ${heightPx}px; background-color: ${color};">
+                        <span class="bar-value">${displayValue}</span>
+                        <div class="bar-tooltip">${model.display_name || model.name}<br>${label}: ${displayValue}</div>
+                    </div>
+                    <div class="bar-label" title="${model.display_name || model.name}">
+                        ${(model.display_name || model.name).substring(0, 8)}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    function renderScatterChart(containerId, data, xKey, yKey, xLabel, yLabel) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        const validData = data.filter(m => m[xKey] && m[yKey]).slice(0, 15);
+        
+        if (validData.length === 0) {
+            container.innerHTML = '<div style="text-align: center; padding: 2rem; color: #6b7280;">No data available</div>';
+            return;
+        }
+        
+        const maxX = Math.max(...validData.map(m => m[xKey]));
+        const maxY = Math.max(...validData.map(m => m[yKey]));
+        const minX = Math.min(...validData.map(m => m[xKey]));
+        const minY = Math.min(...validData.map(m => m[yKey]));
+        
+        const padding = 0.1;
+        const rangeX = maxX - minX || 1;
+        const rangeY = maxY - minY || 1;
+        
+        let html = `
+            <svg width="100%" height="100%" viewBox="0 0 600 350">
+                <defs>
+                    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+                        <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#f3f4f6" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect x="50" y="50" width="510" height="250" fill="url(#grid)"/>
+                <line x1="50" y1="300" x2="580" y2="300" stroke="#d1d5db" stroke-width="2"/>
+                <line x1="50" y1="50" x2="50" y2="300" stroke="#d1d5db" stroke-width="2"/>
+                <text x="55" y="40" font-size="12" fill="#6b7280" font-weight="500">${yLabel}</text>
+                <text x="555" y="315" font-size="12" fill="#6b7280" font-weight="500" text-anchor="end">${xLabel}</text>
+        `;
+        
+        for (let i = 0; i <= 4; i++) {
+            const y = 300 - (i * 62.5);
+            html += `<line x1="50" y1="${y}" x2="580" y2="${y}" stroke="#e5e7eb" stroke-width="1"/>`;
+            
+            const yVal = minY + (rangeY * i / 4);
+            html += `<text x="45" y="${y + 4}" font-size="10" fill="#9ca3af" text-anchor="end">${Math.round(yVal)}</text>`;
+        }
+        
+        validData.forEach((model, index) => {
+            const x = 60 + (((model[xKey] - minX) / rangeX) * 500);
+            const y = 290 - (((model[yKey] - minY) / rangeY) * 230);
+            const color = barColors[index % barColors.length];
+            const size = 10 + (index % 3) * 3;
+            
+            html += `
+                <circle cx="${x}" cy="${y}" r="${size}" fill="${color}" opacity="0.8" stroke="${color}" stroke-width="2"/>
+                <text x="${x + size + 5}" y="${y + 4}" font-size="10" fill="#374151" font-weight="500">${(model.display_name || model.name).substring(0, 14)}</text>
+            `;
+        });
+        
+        html += '</svg>';
+        container.innerHTML = html;
+    }
+    
+    function renderAllCharts(data) {
+        const filteredData = getFilteredData();
+        
+        renderBarChart('elo-compare-chart', filteredData, 'elo_score', 'ELO Score', 15);
+        renderBarChart('price-compare-chart', filteredData, 'price_per_minute', 'Price ($/min)', 15);
+        renderBarChart('api-elo-chart', filteredData, 'elo_score', 'ELO Score', 12);
+        renderBarChart('api-time-chart', filteredData, 'generation_time', 'Time (s)', 12);
+        renderBarChart('api-price-chart', filteredData, 'price_per_minute', 'Price ($/min)', 12);
+        renderBarChart('variance-chart', filteredData, 'generation_time', 'Variance', 12);
+        
+        renderScatterChart('quality-price-scatter', filteredData, 'price_per_minute', 'elo_score', 'Price ($/min)', 'ELO Score');
+        renderScatterChart('quality-api-price-scatter', filteredData, 'price_per_minute', 'elo_score', 'Price ($/min)', 'ELO Score');
+        renderScatterChart('quality-api-time-scatter', filteredData, 'generation_time', 'elo_score', 'Time (s)', 'ELO Score');
+        
+        const timeChart = document.getElementById('time-over-time');
+        if (timeChart && filteredData.length > 0) {
+            timeChart.innerHTML = `
+                <svg width="100%" height="100%" viewBox="0 0 600 350">
+                    <line x1="50" y1="300" x2="580" y2="300" stroke="#e5e7eb" stroke-width="1"/>
+                    <line x1="50" y1="50" x2="50" y2="300" stroke="#e5e7eb" stroke-width="1"/>
+                    <text x="55" y="40" font-size="12" fill="#6b7280" font-weight="500">Generation Time (s)</text>
+                    <text x="555" y="315" font-size="12" fill="#6b7280" font-weight="500" text-anchor="end">Time</text>
+                    <text x="300" y="25" font-size="14" fill="#374151" text-anchor="middle" font-weight="600">Historical Generation Time Trends</text>
+                    <text x="300" y="340" font-size="11" fill="#9ca3af" text-anchor="middle">Data visualization - Historical performance tracking</text>
+                </svg>
+            `;
+        }
+    }
+    
+    document.querySelectorAll('.category-tab').forEach(tab => {
+        tab.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            currentCategory = this.dataset.category;
+            currentWithAudio = this.dataset.audio === 'true';
+            
+            fetchData();
+        });
+    });
+    
+    function setupCopyButton(btnId) {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+            btn.addEventListener('click', function() {
+                navigator.clipboard?.writeText(window.location.href);
+                const originalText = this.textContent;
+                this.textContent = 'Copied!';
+                setTimeout(() => {
+                    this.textContent = originalText;
+                }, 2000);
+            });
+        }
+    }
+    
+    setupCopyButton('copy-link-btn-elo');
+    setupCopyButton('copy-link-btn-price');
+    setupCopyButton('copy-link-btn-qp');
+    
+    setupModelSelector('elo-selector-trigger', 'elo-selector-dropdown');
+    setupModelSelector('price-selector-trigger', 'price-selector-dropdown');
+    
+    fetchData();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Video Model Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: #f9fafb;
+            color: #111827;
+        }
+        
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 250px;
+            background-color: #111827;
+            color: #fff;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .sidebar h1 {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+        }
+        
+        .sidebar-nav li {
+            margin-bottom: 0.25rem;
+        }
+        
+        .sidebar-nav a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #d1d5db;
+            text-decoration: none;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            transition: all 0.15s;
+        }
+        
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background-color: #374151;
+            color: #fff;
+        }
+        
+        .sidebar-nav a.active {
+            background-color: #4b5563;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 1.5rem 2rem;
+        }
+        
+        .page-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .page-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-header p {
+            color: #6b7280;
+        }
+        
+        .card {
+            background-color: #fff;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-header h3 {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        
+        .stat-card.blue .stat-value { color: #2563eb; }
+        .stat-card.green .stat-value { color: #16a34a; }
+        .stat-card.orange .stat-value { color: #ea580c; }
+        .stat-card.purple .stat-value { color: #7c3aed; }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        table th {
+            background-color: #f9fafb;
+            text-align: left;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.875rem;
+        }
+        
+        table tr:hover {
+            background-color: #f9fafb;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid #e5e7eb;
+            background-color: #fff;
+            color: #374151;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            background-color: #f3f4f6;
+        }
+        
+        .btn-primary {
+            background-color: #111827;
+            color: #fff;
+            border-color: #111827;
+        }
+        
+        .btn-primary:hover {
+            background-color: #374151;
+        }
+        
+        .btn-danger {
+            background-color: #dc2626;
+            color: #fff;
+            border-color: #dc2626;
+        }
+        
+        .btn-danger:hover {
+            background-color: #b91c1c;
+        }
+        
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .tag-success {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+        
+        .tag-info {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .tag-warning {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .tag-secondary {
+            background-color: #f3f4f6;
+            color: #4b5563;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: #fff;
+            border-radius: 0.75rem;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            margin: 1rem;
+        }
+        
+        .modal-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+            color: #374151;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group input[type="email"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4b5563;
+            box-shadow: 0 0 0 3px rgba(75, 85, 99, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-check input[type="checkbox"] {
+            width: 1rem;
+            height: 1rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+        
+        .empty-state svg {
+            width: 4rem;
+            height: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #6b7280;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab:hover {
+            color: #374151;
+        }
+        
+        .tab.active {
+            color: #111827;
+            border-bottom-color: #111827;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+        }
+        
+        .alert-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .alert-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid #e5e7eb;
+            border-top-color: #111827;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <h1>Video Model Admin</h1>
+        <ul class="sidebar-nav">
+            <li><a href="#dashboard" class="active">Dashboard</a></li>
+            <li><a href="#providers">Providers</a></li>
+            <li><a href="#models">Models</a></li>
+            <li><a href="#leaderboard">Leaderboard</a></li>
+            <li><a href="#tools">Tools</a></li>
+        </ul>
+    </aside>
+    
+    <main class="main-content">
+        <section id="dashboard" class="section-content">
+            <div class="page-header">
+                <h2>Dashboard</h2>
+                <p>Overview of your video model database</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-value" id="stat-total-models">--</div>
+                    <div class="stat-label">Total Models</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-value" id="stat-total-providers">--</div>
+                    <div class="stat-label">Total Providers</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-value" id="stat-t2v-models">--</div>
+                    <div class="stat-label">Text to Video</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-value" id="stat-open-weight">--</div>
+                    <div class="stat-label">Open Weight</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3>Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="openModal('import-data-modal')">Import Sample Data</button>
+                        <button class="btn" onclick="openModal('scrape-modal')">Scrape Website</button>
+                        <a href="{{ url_for('main.index') }}" class="btn" target="_blank">View Frontend</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="providers" class="section-content hidden">
+            <div class="page-header">
+                <h2>Providers</h2>
+                <p>Manage AI model providers</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3>All Providers</h3>
+                    <button class="btn btn-primary btn-sm" onclick="openModal('add-provider-modal')">Add Provider</button>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table id="providers-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Display Name</th>
+                                    <th>Models Count</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="models" class="section-content hidden">
+            <div class="page-header">
+                <h2>Models</h2>
+                <p>Manage video AI models</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3>All Models</h3>
+                    <button class="btn btn-primary btn-sm" onclick="openModal('add-model-modal')">Add Model</button>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table id="models-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Model</th>
+                                    <th>Provider</th>
+                                    <th>Type</th>
+                                    <th>Open Weight</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="leaderboard" class="section-content hidden">
+            <div class="page-header">
+                <h2>Leaderboard</h2>
+                <p>Manage leaderboard entries</p>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="t2v-no-audio">T2V (No Audio)</div>
+                <div class="tab" data-tab="t2v-audio">T2V (With Audio)</div>
+                <div class="tab" data-tab="i2v-no-audio">I2V (No Audio)</div>
+                <div class="tab" data-tab="i2v-audio">I2V (With Audio)</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 id="leaderboard-title">Text to Video (No Audio)</h3>
+                    <button class="btn btn-primary btn-sm" onclick="openModal('add-leaderboard-modal')">Add Entry</button>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table id="leaderboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Model</th>
+                                    <th>ELO Score</th>
+                                    <th>Price ($/min)</th>
+                                    <th>Gen Time (s)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="tools" class="section-content hidden">
+            <div class="page-header">
+                <h2>Tools</h2>
+                <p>Data management tools</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3>Data Import</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Import Sample Data</label>
+                        <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 0.5rem;">
+                            Load predefined sample data into the database for testing.
+                        </p>
+                        <button class="btn btn-primary" onclick="importSampleData()">Import Sample Data</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Scrape Website</label>
+                        <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 0.5rem;">
+                            Scrape the latest data from artificialanalysis.ai.
+                        </p>
+                        <button class="btn" onclick="scrapeWebsite()">Scrape Data</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3>Database Operations</h3>
+                </div>
+                <div class="card-body">
+                    <div class="btn-group">
+                        <button class="btn btn-danger" onclick="if(confirm('Clear all leaderboard data?')) clearLeaderboardData()">Clear Leaderboard</button>
+                        <button class="btn btn-danger" onclick="if(confirm('Clear ALL data? This cannot be undone.')) clearAllData()">Clear All Data</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <div id="add-provider-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Provider</h3>
+                <button class="modal-close" onclick="closeModal('add-provider-modal')">&times;</button>
+            </div>
+            <form id="add-provider-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input type="text" name="name" required placeholder="e.g., google">
+                    </div>
+                    <div class="form-group">
+                        <label>Display Name *</label>
+                        <input type="text" name="display_name" required placeholder="e.g., Google">
+                    </div>
+                    <div class="form-group">
+                        <label>Logo URL</label>
+                        <input type="text" name="logo_url" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label>Website</label>
+                        <input type="text" name="website" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" rows="3" placeholder="Optional description..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" onclick="closeModal('add-provider-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="add-model-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Model</h3>
+                <button class="modal-close" onclick="closeModal('add-model-modal')">&times;</button>
+            </div>
+            <form id="add-model-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Provider *</label>
+                        <select name="provider_id" required id="model-provider-select">
+                            <option value="">Select provider...</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Name *</label>
+                            <input type="text" name="name" required placeholder="e.g., sora_2">
+                        </div>
+                        <div class="form-group">
+                            <label>Display Name *</label>
+                            <input type="text" name="display_name" required placeholder="e.g., Sora 2">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Version</label>
+                            <input type="text" name="version" placeholder="e.g., 2.0">
+                        </div>
+                        <div class="form-group">
+                            <label>Model Type</label>
+                            <select name="model_type">
+                                <option value="t2v">Text to Video</option>
+                                <option value="i2v">Image to Video</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <div class="form-check">
+                                <input type="checkbox" name="is_open_weight" id="open-weight">
+                                <label for="open-weight">Open Weight</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="form-check">
+                                <input type="checkbox" name="supports_audio" id="supports-audio">
+                                <label for="supports-audio">Supports Audio</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Thumbnail URL</label>
+                        <input type="text" name="thumbnail_url" placeholder="https://...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" onclick="closeModal('add-model-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="add-leaderboard-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Leaderboard Entry</h3>
+                <button class="modal-close" onclick="closeModal('add-leaderboard-modal')">&times;</button>
+            </div>
+            <form id="add-leaderboard-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Model *</label>
+                        <select name="model_id" required id="leaderboard-model-select">
+                            <option value="">Select model...</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Category *</label>
+                            <select name="category" required>
+                                <option value="t2v">Text to Video</option>
+                                <option value="i2v">Image to Video</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Audio</label>
+                            <select name="with_audio">
+                                <option value="false">No Audio</option>
+                                <option value="true">With Audio</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ELO Score</label>
+                            <input type="number" name="elo_score" placeholder="e.g., 1200">
+                        </div>
+                        <div class="form-group">
+                            <label>Rank</label>
+                            <input type="number" name="elo_rank" placeholder="e.g., 1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Generation Time (s)</label>
+                            <input type="number" name="generation_time" step="0.1" placeholder="e.g., 30.5">
+                        </div>
+                        <div class="form-group">
+                            <label>Price ($/min)</label>
+                            <input type="number" name="price_per_minute" step="0.01" placeholder="e.g., 0.50">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" onclick="closeModal('add-leaderboard-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="edit-modal-title">Edit</h3>
+                <button class="modal-close" onclick="closeModal('edit-modal')">&times;</button>
+            </div>
+            <div id="edit-modal-body" class="modal-body">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" onclick="closeModal('edit-modal')">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveEdit()">Save</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="import-data-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Import Sample Data</h3>
+                <button class="modal-close" onclick="closeModal('import-data-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>This will load sample data into the database. The database must be running first.</p>
+                <p style="margin-top: 1rem; color: #6b7280; font-size: 0.875rem;">
+                    Note: This is a frontend action. To import data, run:<br>
+                    <code style="background: #f3f4f6; padding: 0.25rem 0.5rem; border-radius: 0.25rem;">python import_data.py</code>
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" onclick="closeModal('import-data-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="scrape-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Scrape Website</h3>
+                <button class="modal-close" onclick="closeModal('scrape-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>This will scrape the latest data from artificialanalysis.ai.</p>
+                <p style="margin-top: 1rem; color: #6b7280; font-size: 0.875rem;">
+                    Note: This is a frontend action. To scrape data, run:<br>
+                    <code style="background: #f3f4f6; padding: 0.25rem 0.5rem; border-radius: 0.25rem;">python import_data.py --scrape</code>
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" onclick="closeModal('scrape-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="hidden" style="position: fixed; bottom: 1rem; right: 1rem; padding: 1rem 1.5rem; border-radius: 0.375rem; background-color: #111827; color: #fff; z-index: 2000; animation: slideIn 0.3s ease;"></div>
+    
+    <script>
+        let currentLeaderboardFilter = { category: 't2v', with_audio: false };
+        let editData = { type: null, id: null };
+        
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            
+            if (modalId === 'add-model-modal') {
+                loadProvidersForSelect();
+            } else if (modalId === 'add-leaderboard-modal') {
+                loadModelsForSelect();
+            }
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.backgroundColor = type === 'success' ? '#16a34a' : '#dc2626';
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+        
+        function loadStats() {
+            fetch('/api/stats')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('stat-total-models').textContent = data.total_models || 0;
+                    document.getElementById('stat-total-providers').textContent = data.total_providers || 0;
+                    document.getElementById('stat-t2v-models').textContent = data.t2v_models || 0;
+                    document.getElementById('stat-open-weight').textContent = data.open_weight_models || 0;
+                })
+                .catch(error => console.error('Error loading stats:', error));
+        }
+        
+        function loadProviders() {
+            fetch('/api/providers')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.querySelector('#providers-table tbody');
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No providers found</td></tr>';
+                        return;
+                    }
+                    
+                    tbody.innerHTML = data.map(p => `
+                        <tr>
+                            <td>${p.id}</td>
+                            <td>${p.name}</td>
+                            <td>${p.display_name}</td>
+                            <td>--</td>
+                            <td>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm" onclick="editProvider(${p.id})">Edit</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteProvider(${p.id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                })
+                .catch(error => console.error('Error loading providers:', error));
+        }
+        
+        function loadModels() {
+            fetch('/api/models')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.querySelector('#models-table tbody');
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No models found</td></tr>';
+                        return;
+                    }
+                    
+                    tbody.innerHTML = data.map(m => `
+                        <tr>
+                            <td>${m.id}</td>
+                            <td>${m.display_name}</td>
+                            <td>${m.provider_name || '--'}</td>
+                            <td><span class="tag ${m.model_type === 't2v' ? 'tag-info' : 'tag-warning'}">${m.model_type?.toUpperCase() || '--'}</span></td>
+                            <td><span class="tag ${m.is_open_weight ? 'tag-success' : 'tag-secondary'}">${m.is_open_weight ? 'Yes' : 'No'}</span></td>
+                            <td>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm" onclick="editModel(${m.id})">Edit</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteModel(${m.id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                })
+                .catch(error => console.error('Error loading models:', error));
+        }
+        
+        function loadLeaderboard() {
+            const { category, with_audio } = currentLeaderboardFilter;
+            fetch(`/api/leaderboard/${category}?with_audio=${with_audio}`)
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.querySelector('#leaderboard-table tbody');
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No entries found</td></tr>';
+                        return;
+                    }
+                    
+                    const sorted = data.filter(m => m.elo_score).sort((a, b) => (a.elo_rank || 999) - (b.elo_rank || 999));
+                    
+                    tbody.innerHTML = sorted.map(e => `
+                        <tr>
+                            <td>${e.elo_rank || '--'}</td>
+                            <td>${e.display_name || e.name}</td>
+                            <td>${e.elo_score || '--'}</td>
+                            <td>${e.price_per_minute ? '$' + e.price_per_minute.toFixed(2) : '--'}</td>
+                            <td>${e.generation_time ? e.generation_time.toFixed(1) + 's' : '--'}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm" onclick="editLeaderboard(${e.id})">Edit</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteLeaderboard(${e.id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                })
+                .catch(error => console.error('Error loading leaderboard:', error));
+        }
+        
+        function loadProvidersForSelect() {
+            fetch('/api/providers')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('model-provider-select');
+                    select.innerHTML = '<option value="">Select provider...</option>' + 
+                        data.map(p => `<option value="${p.id}">${p.display_name}</option>`).join('');
+                });
+        }
+        
+        function loadModelsForSelect() {
+            fetch('/api/models')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('leaderboard-model-select');
+                    select.innerHTML = '<option value="">Select model...</option>' + 
+                        data.map(m => `<option value="${m.id}">${m.display_name}</option>`).join('');
+                });
+        }
+        
+        function editProvider(id) {
+            fetch(`/api/providers/${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    editData = { type: 'provider', id, data };
+                    
+                    const body = document.getElementById('edit-modal-body');
+                    document.getElementById('edit-modal-title').textContent = 'Edit Provider';
+                    
+                    body.innerHTML = `
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="edit-name" value="${data.name || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Display Name</label>
+                            <input type="text" id="edit-display_name" value="${data.display_name || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Logo URL</label>
+                            <input type="text" id="edit-logo_url" value="${data.logo_url || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Website</label>
+                            <input type="text" id="edit-website" value="${data.website || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="edit-description" rows="3">${data.description || ''}</textarea>
+                        </div>
+                    `;
+                    
+                    openModal('edit-modal');
+                });
+        }
+        
+        function editModel(id) {
+            fetch(`/api/models/${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    editData = { type: 'model', id, data };
+                    
+                    const body = document.getElementById('edit-modal-body');
+                    document.getElementById('edit-modal-title').textContent = 'Edit Model';
+                    
+                    body.innerHTML = `
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="edit-name" value="${data.name || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Display Name</label>
+                            <input type="text" id="edit-display_name" value="${data.display_name || ''}">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Version</label>
+                                <input type="text" id="edit-version" value="${data.version || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label>Model Type</label>
+                                <select id="edit-model_type">
+                                    <option value="t2v" ${data.model_type === 't2v' ? 'selected' : ''}>Text to Video</option>
+                                    <option value="i2v" ${data.model_type === 'i2v' ? 'selected' : ''}>Image to Video</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <div class="form-check">
+                                    <input type="checkbox" id="edit-is_open_weight" ${data.is_open_weight ? 'checked' : ''}>
+                                    <label for="edit-is_open_weight">Open Weight</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="form-check">
+                                    <input type="checkbox" id="edit-supports_audio" ${data.supports_audio ? 'checked' : ''}>
+                                    <label for="edit-supports_audio">Supports Audio</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    openModal('edit-modal');
+                });
+        }
+        
+        function editLeaderboard(id) {
+            fetch(`/api/leaderboard?id=${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    const entry = data.find(e => e.id === id);
+                    if (!entry) return;
+                    
+                    editData = { type: 'leaderboard', id, data: entry };
+                    
+                    const body = document.getElementById('edit-modal-body');
+                    document.getElementById('edit-modal-title').textContent = 'Edit Leaderboard Entry';
+                    
+                    body.innerHTML = `
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>ELO Score</label>
+                                <input type="number" id="edit-elo_score" value="${entry.elo_score || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label>Rank</label>
+                                <input type="number" id="edit-elo_rank" value="${entry.elo_rank || ''}">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Generation Time (s)</label>
+                                <input type="number" step="0.1" id="edit-generation_time" value="${entry.generation_time || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label>Price ($/min)</label>
+                                <input type="number" step="0.01" id="edit-price_per_minute" value="${entry.price_per_minute || ''}">
+                            </div>
+                        </div>
+                    `;
+                    
+                    openModal('edit-modal');
+                });
+        }
+        
+        function saveEdit() {
+            const { type, id } = editData;
+            let url, method, data = {};
+            
+            if (type === 'provider') {
+                url = `/admin/providers/${id}`;
+                method = 'PUT';
+                data = {
+                    name: document.getElementById('edit-name').value,
+                    display_name: document.getElementById('edit-display_name').value,
+                    logo_url: document.getElementById('edit-logo_url').value,
+                    website: document.getElementById('edit-website').value,
+                    description: document.getElementById('edit-description').value
+                };
+            } else if (type === 'model') {
+                url = `/admin/models/${id}`;
+                method = 'PUT';
+                data = {
+                    name: document.getElementById('edit-name').value,
+                    display_name: document.getElementById('edit-display_name').value,
+                    version: document.getElementById('edit-version').value,
+                    model_type: document.getElementById('edit-model_type').value,
+                    is_open_weight: document.getElementById('edit-is_open_weight').checked,
+                    supports_audio: document.getElementById('edit-supports_audio').checked
+                };
+            } else if (type === 'leaderboard') {
+                url = `/admin/leaderboard/${id}`;
+                method = 'PUT';
+                data = {
+                    elo_score: parseInt(document.getElementById('edit-elo_score').value) || null,
+                    elo_rank: parseInt(document.getElementById('edit-elo_rank').value) || null,
+                    generation_time: parseFloat(document.getElementById('edit-generation_time').value) || null,
+                    price_per_minute: parseFloat(document.getElementById('edit-price_per_minute').value) || null
+                };
+            }
+            
+            fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(() => {
+                closeModal('edit-modal');
+                showToast('Saved successfully!');
+                
+                if (type === 'provider') loadProviders();
+                else if (type === 'model') loadModels();
+                else if (type === 'leaderboard') loadLeaderboard();
+                
+                loadStats();
+            })
+            .catch(error => {
+                showToast('Error saving', 'error');
+                console.error(error);
+            });
+        }
+        
+        function deleteProvider(id) {
+            if (!confirm('Delete this provider?')) return;
+            
+            fetch(`/admin/providers/${id}`, { method: 'DELETE' })
+                .then(() => {
+                    showToast('Provider deleted');
+                    loadProviders();
+                    loadStats();
+                })
+                .catch(error => showToast('Error deleting', 'error'));
+        }
+        
+        function deleteModel(id) {
+            if (!confirm('Delete this model?')) return;
+            
+            fetch(`/admin/models/${id}`, { method: 'DELETE' })
+                .then(() => {
+                    showToast('Model deleted');
+                    loadModels();
+                    loadStats();
+                })
+                .catch(error => showToast('Error deleting', 'error'));
+        }
+        
+        function deleteLeaderboard(id) {
+            if (!confirm('Delete this leaderboard entry?')) return;
+            
+            fetch(`/admin/leaderboard/${id}`, { method: 'DELETE' })
+                .then(() => {
+                    showToast('Entry deleted');
+                    loadLeaderboard();
+                })
+                .catch(error => showToast('Error deleting', 'error'));
+        }
+        
+        document.querySelectorAll('.sidebar-nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                document.querySelectorAll('.sidebar-nav a').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden'));
+                
+                const targetId = this.getAttribute('href').substring(1);
+                const target = document.getElementById(targetId);
+                if (target) target.classList.remove('hidden');
+            });
+        });
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tabData = this.dataset.tab;
+                const titles = {
+                    't2v-no-audio': 'Text to Video (No Audio)',
+                    't2v-audio': 'Text to Video (With Audio)',
+                    'i2v-no-audio': 'Image to Video (No Audio)',
+                    'i2v-audio': 'Image to Video (With Audio)'
+                };
+                
+                document.getElementById('leaderboard-title').textContent = titles[tabData];
+                
+                if (tabData.includes('t2v')) {
+                    currentLeaderboardFilter.category = 't2v';
+                } else {
+                    currentLeaderboardFilter.category = 'i2v';
+                }
+                
+                currentLeaderboardFilter.with_audio = tabData.includes('audio');
+                
+                loadLeaderboard();
+            });
+        });
+        
+        document.getElementById('add-provider-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+            
+            fetch('/admin/providers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(() => {
+                closeModal('add-provider-modal');
+                this.reset();
+                showToast('Provider added!');
+                loadProviders();
+                loadStats();
+            })
+            .catch(error => showToast('Error adding provider', 'error'));
+        });
+        
+        document.getElementById('add-model-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {};
+            formData.forEach((value, key) => {
+                if (key === 'is_open_weight' || key === 'supports_audio') {
+                    data[key] = true;
+                } else if (key === 'provider_id') {
+                    data[key] = parseInt(value);
+                } else {
+                    data[key] = value;
+                }
+            });
+            
+            data.is_open_weight = this.querySelector('[name="is_open_weight"]').checked;
+            data.supports_audio = this.querySelector('[name="supports_audio"]').checked;
+            
+            fetch('/admin/models', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(() => {
+                closeModal('add-model-modal');
+                this.reset();
+                showToast('Model added!');
+                loadModels();
+                loadStats();
+            })
+            .catch(error => showToast('Error adding model', 'error'));
+        });
+        
+        document.getElementById('add-leaderboard-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {};
+            formData.forEach((value, key) => {
+                if (key === 'model_id' || key === 'elo_score' || key === 'elo_rank') {
+                    data[key] = parseInt(value) || null;
+                } else if (key === 'generation_time' || key === 'price_per_minute') {
+                    data[key] = parseFloat(value) || null;
+                } else if (key === 'with_audio') {
+                    data[key] = value === 'true';
+                } else {
+                    data[key] = value;
+                }
+            });
+            
+            fetch('/admin/leaderboard', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(() => {
+                closeModal('add-leaderboard-modal');
+                this.reset();
+                showToast('Entry added!');
+                loadLeaderboard();
+            })
+            .catch(error => showToast('Error adding entry', 'error'));
+        });
+        
+        function importSampleData() {
+            showToast('Please run "python import_data.py" in the terminal');
+        }
+        
+        function scrapeWebsite() {
+            showToast('Please run "python import_data.py --scrape" in the terminal');
+        }
+        
+        function clearLeaderboardData() {
+            showToast('Not implemented in admin UI - use direct database operations');
+        }
+        
+        function clearAllData() {
+            showToast('Not implemented in admin UI - use direct database operations');
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            loadProviders();
+            loadModels();
+            loadLeaderboard();
+        });
+    </script>
+</body>
+</html>

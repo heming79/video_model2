@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Video Model Comparisons{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Video Model Comparisons</h1>
+<p class="page-subtitle">Compare quality ELO, speed, and pricing across video AI models and providers</p>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value" id="total-models">--</div>
+        <div class="stat-label">Total Models</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" id="total-providers">--</div>
+        <div class="stat-label">Total Providers</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" id="t2v-models">--</div>
+        <div class="stat-label">Text to Video Models</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" id="open-weight-models">--</div>
+        <div class="stat-label">Open Weight Models</div>
+    </div>
+</div>
+
+<div class="section-title">Compare Models</div>
+<p class="page-subtitle" style="margin-bottom: 1rem;">Compare quality ELO, speed, and pricing across text to video, image to video, and audio-enabled video models</p>
+
+<div class="category-tabs" style="margin: 1.5rem 0;">
+    <a href="#" class="category-tab active" data-category="t2v" data-audio="false">Text to Video</a>
+    <a href="#" class="category-tab" data-category="i2v" data-audio="false">Image to Video</a>
+    <a href="#" class="category-tab" data-category="t2v" data-audio="true">Text to Video (with Audio)</a>
+    <a href="#" class="category-tab" data-category="i2v" data-audio="true">Image to Video (with Audio)</a>
+</div>
+
+<div id="chart-section">
+    <div class="chart-container">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title">Video Arena Quality ELO</div>
+                <p style="color: #6b7280; font-size: 0.875rem;">
+                    ELO scores from blind preference votes in our Video Arena.
+                </p>
+            </div>
+            <div class="chart-controls">
+                <button class="btn" id="copy-link-btn">Copy link to this section</button>
+                <button class="btn" id="download-btn">Download chart as image</button>
+            </div>
+        </div>
+        <div id="elo-chart" class="bar-chart">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <div class="chart-title">Price ($/min)</div>
+        </div>
+        <div id="price-chart" class="bar-chart">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <div class="chart-title">Quality vs. Price</div>
+        </div>
+        <div id="quality-price-chart" style="height: 400px; position: relative;">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section-title">Compare Video Model APIs</div>
+<p class="page-subtitle" style="margin-bottom: 1rem;">Compare quality ELO, speed, and pricing across text to video API providers</p>
+
+<div class="chart-container">
+    <div class="chart-header">
+        <div class="chart-title">Artificial Analysis Video Arena Quality ELO</div>
+    </div>
+    <div id="api-elo-chart" class="bar-chart">
+        <div class="loading">
+            <div class="spinner"></div>
+        </div>
+    </div>
+</div>
+
+<div class="chart-container">
+    <div class="chart-header">
+        <div class="chart-title">API Generation Time</div>
+        <p style="color: #6b7280; font-size: 0.875rem;">
+            Seconds to generate a 720p, 5s, 24fps video.
+        </p>
+    </div>
+    <div id="generation-time-chart" class="bar-chart">
+        <div class="loading">
+            <div class="spinner"></div>
+        </div>
+    </div>
+</div>
+
+<div class="chart-container">
+    <div class="chart-header">
+        <div class="chart-title">API Price</div>
+        <p style="color: #6b7280; font-size: 0.875rem;">
+            USD per minute of video generation for a 720p, 5s, 24fps video.
+        </p>
+    </div>
+    <div id="api-price-chart" class="bar-chart">
+        <div class="loading">
+            <div class="spinner"></div>
+        </div>
+    </div>
+</div>
+
+<div class="section-title">Detailed Analysis</div>
+
+<div class="chart-container">
+    <div class="chart-header">
+        <div class="chart-title">Quality vs. API Price</div>
+    </div>
+    <div id="quality-api-price-chart" style="height: 400px; position: relative;">
+        <div class="loading">
+            <div class="spinner"></div>
+        </div>
+    </div>
+</div>
+
+<div class="chart-container">
+    <div class="chart-header">
+        <div class="chart-title">Quality vs. API Generation Time</div>
+    </div>
+    <div id="quality-time-chart" style="height: 400px; position: relative;">
+        <div class="loading">
+            <div class="spinner"></div>
+        </div>
+    </div>
+</div>
+
+<div class="section-title">Speed Analysis</div>
+
+<div class="chart-container">
+    <div class="chart-header">
+        <div class="chart-title">API Generation Time, Variance</div>
+    </div>
+    <div id="variance-chart" class="bar-chart">
+        <div class="loading">
+            <div class="spinner"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentCategory = 't2v';
+    let currentWithAudio = false;
+    
+    function fetchStats() {
+        fetch('/api/stats')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('total-models').textContent = data.total_models || 0;
+                document.getElementById('total-providers').textContent = data.total_providers || 0;
+                document.getElementById('t2v-models').textContent = data.t2v_models || 0;
+                document.getElementById('open-weight-models').textContent = data.open_weight_models || 0;
+            })
+            .catch(error => console.error('Error fetching stats:', error));
+    }
+    
+    function fetchLeaderboard(category, withAudio) {
+        const url = `/api/leaderboard/${category}?with_audio=${withAudio}`;
+        
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                renderEloChart(data);
+            })
+            .catch(error => console.error('Error fetching leaderboard:', error));
+    }
+    
+    function renderEloChart(data) {
+        const chart = document.getElementById('elo-chart');
+        const sortedData = data.filter(m => m.elo_score).sort((a, b) => b.elo_score - a.elo_score).slice(0, 15);
+        
+        if (sortedData.length === 0) {
+            chart.innerHTML = '<div style="text-align: center; padding: 2rem; color: #6b7280;">No data available. Please run <code>python import_data.py</code> to load sample data.</div>';
+            return;
+        }
+        
+        const maxElo = Math.max(...sortedData.map(m => m.elo_score));
+        const barColors = [
+            '#FF6B35', '#4A90E2', '#FF6B6B', '#6B6BBB', 
+            '#8B5CF6', '#EF4444', '#F59E0B', '#10B981',
+            '#6366F1', '#EC4899', '#06B6D4', '#84CC16',
+            '#F97316', '#A855F7', '#14B8A6'
+        ];
+        
+        chart.innerHTML = sortedData.map((model, index) => {
+            const height = (model.elo_score / maxElo) * 80;
+            const color = barColors[index % barColors.length];
+            
+            return `
+                <div class="bar-item">
+                    <div class="bar" style="height: ${height}%; background-color: ${color};">
+                        <span class="bar-value">${model.elo_score}</span>
+                        <div class="bar-tooltip">${model.display_name || model.name}<br>ELO: ${model.elo_score}</div>
+                    </div>
+                    <div class="bar-label" title="${model.display_name || model.name}">
+                        ${(model.display_name || model.name).substring(0, 8)}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    function renderScatterChart(containerId, data, xKey, yKey, xLabel, yLabel) {
+        const container = document.getElementById(containerId);
+        const validData = data.filter(m => m[xKey] && m[yKey]).slice(0, 10);
+        
+        if (validData.length === 0) {
+            container.innerHTML = '<div style="text-align: center; padding: 2rem; color: #6b7280;">No data available for this chart.</div>';
+            return;
+        }
+        
+        const maxX = Math.max(...validData.map(m => m[xKey]));
+        const maxY = Math.max(...validData.map(m => m[yKey]));
+        
+        const colors = [
+            '#FF6B35', '#4A90E2', '#FF6B6B', '#6B6BBB', 
+            '#8B5CF6', '#EF4444', '#F59E0B', '#10B981',
+            '#6366F1', '#EC4899'
+        ];
+        
+        let html = `
+            <svg width="100%" height="100%" viewBox="0 0 600 350">
+                <line x1="50" y1="300" x2="580" y2="300" stroke="#e5e7eb" stroke-width="1"/>
+                <line x1="50" y1="50" x2="50" y2="300" stroke="#e5e7eb" stroke-width="1"/>
+                <text x="55" y="45" font-size="12" fill="#6b7280">${yLabel}</text>
+                <text x="560" y="315" font-size="12" fill="#6b7280">${xLabel}</text>
+        `;
+        
+        validData.forEach((model, index) => {
+            const x = 60 + ((model[xKey] / maxX) * 500);
+            const y = 290 - ((model[yKey] / maxY) * 230);
+            const color = colors[index % colors.length];
+            const size = 12 + Math.random() * 8;
+            
+            html += `
+                <circle cx="${x}" cy="${y}" r="${size}" fill="${color}" opacity="0.7" stroke="${color}" stroke-width="2"/>
+                <text x="${x + size + 5}" y="${y + 4}" font-size="10" fill="#374151">${(model.display_name || model.name).substring(0, 12)}</text>
+            `;
+        });
+        
+        html += '</svg>';
+        container.innerHTML = html;
+    }
+    
+    document.querySelectorAll('.category-tab').forEach(tab => {
+        tab.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            currentCategory = this.dataset.category;
+            currentWithAudio = this.dataset.audio === 'true';
+            
+            fetchLeaderboard(currentCategory, currentWithAudio);
+        });
+    });
+    
+    document.getElementById('copy-link-btn')?.addEventListener('click', function() {
+        navigator.clipboard?.writeText(window.location.href);
+        this.textContent = 'Copied!';
+        setTimeout(() => {
+            this.textContent = 'Copy link to this section';
+        }, 2000);
+    });
+    
+    fetchStats();
+    fetchLeaderboard('t2v', false);
+    
+    fetch('/api/leaderboard/t2v?with_audio=false')
+        .then(response => response.json())
+        .then(data => {
+            renderScatterChart('quality-price-chart', data, 'price_per_minute', 'elo_score', 'Price ($/min)', 'ELO Score');
+            renderScatterChart('quality-api-price-chart', data, 'price_per_minute', 'elo_score', 'Price ($/min)', 'ELO Score');
+            renderScatterChart('quality-time-chart', data, 'generation_time', 'elo_score', 'Generation Time (s)', 'ELO Score');
+        });
+});
+</script>
+{% endblock %}
