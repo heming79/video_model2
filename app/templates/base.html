@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ current_language }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Video Model Comparisons{% endblock %}</title>
+    <title>{% block title %}{{ _('Video Model Comparisons') }}{% endblock %}</title>
     <style>
         * {
             margin: 0;
@@ -182,6 +182,83 @@
         
         .btn-primary:hover {
             background-color: #374151;
+        }
+        
+        .language-switcher {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .language-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.15s;
+        }
+        
+        .language-btn:hover {
+            background-color: #f3f4f6;
+            border-color: #d1d5db;
+        }
+        
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.25rem;
+            background-color: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            z-index: 1000;
+            min-width: 120px;
+            display: none;
+        }
+        
+        .language-dropdown.open {
+            display: block;
+        }
+        
+        .language-option {
+            display: block;
+            padding: 0.75rem 1rem;
+            text-decoration: none;
+            color: #374151;
+            font-size: 0.875rem;
+            transition: background-color 0.15s;
+            cursor: pointer;
+        }
+        
+        .language-option:hover {
+            background-color: #f3f4f6;
+        }
+        
+        .language-option.active {
+            background-color: #eff6ff;
+            color: #1e40af;
+        }
+        
+        .language-option:first-child {
+            border-radius: 0.5rem 0.5rem 0 0;
+        }
+        
+        .language-option:last-child {
+            border-radius: 0 0 0.5rem 0.5rem;
+        }
+        
+        .language-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
         }
         
         .bar-chart {
@@ -775,21 +852,40 @@
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                         <polyline points="14 2 14 8 20 8"></polyline>
                     </svg>
-                    Artificial Analysis
+                    {{ _('Artificial Analysis') }}
                 </div>
             </a>
             <div style="display: flex; gap: 1rem; align-items: center;">
-                <a href="{{ url_for('admin.index') }}" class="btn">Admin</a>
+                <div class="language-switcher">
+                    <button class="language-btn" id="languageBtn">
+                        <span class="language-icon">
+                            {% if current_language == 'zh' %}🌐{% else %}🌐{% endif %}
+                        </span>
+                        <span>
+                            {% if current_language == 'zh' %}{{ _('中文') }}{% else %}{{ _('English') }}{% endif %}
+                        </span>
+                        <span class="model-selector-arrow">▼</span>
+                    </button>
+                    <div class="language-dropdown" id="languageDropdown">
+                        <a href="{{ url_for('main.set_language', lang='en') }}" class="language-option {% if current_language == 'en' %}active{% endif %}">
+                            {{ _('English') }}
+                        </a>
+                        <a href="{{ url_for('main.set_language', lang='zh') }}" class="language-option {% if current_language == 'zh' %}active{% endif %}">
+                            {{ _('中文') }}
+                        </a>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin.index') }}" class="btn">{{ _('Admin') }}</a>
             </div>
         </div>
         
         <div class="header-container" style="padding-top: 0;">
             <nav class="nav-tabs">
-                <a href="#" class="nav-tab">Video Arena</a>
-                <a href="{{ url_for('main.leaderboard', category='t2v') }}" class="nav-tab">Text to Video Leaderboard</a>
-                <a href="{{ url_for('main.leaderboard', category='i2v') }}" class="nav-tab">Image to Video Leaderboard</a>
-                <a href="{{ url_for('main.compare') }}" class="nav-tab active">Compare Models</a>
-                <a href="#" class="nav-tab">Compare Providers</a>
+                <a href="#" class="nav-tab">{{ _('Video Arena') }}</a>
+                <a href="{{ url_for('main.leaderboard', category='t2v') }}" class="nav-tab">{{ _('Text to Video Leaderboard') }}</a>
+                <a href="{{ url_for('main.leaderboard', category='i2v') }}" class="nav-tab">{{ _('Image to Video Leaderboard') }}</a>
+                <a href="{{ url_for('main.compare') }}" class="nav-tab active">{{ _('Compare Models') }}</a>
+                <a href="#" class="nav-tab">{{ _('Compare Providers') }}</a>
             </nav>
         </div>
     </header>
@@ -801,27 +897,27 @@
     <footer>
         <div class="footer-container">
             <div class="footer-section">
-                <h3>Explore</h3>
+                <h3>{{ _('Explore') }}</h3>
                 <ul class="footer-links">
-                    <li><a href="#">LLM Leaderboard</a></li>
-                    <li><a href="#">Image Arena</a></li>
-                    <li><a href="#">Video Arena</a></li>
-                    <li><a href="#">AI Agents</a></li>
+                    <li><a href="#">{{ _('LLM Leaderboard') }}</a></li>
+                    <li><a href="#">{{ _('Image Arena') }}</a></li>
+                    <li><a href="#">{{ _('Video Arena') }}</a></li>
+                    <li><a href="#">{{ _('AI Agents') }}</a></li>
                 </ul>
             </div>
             <div class="footer-section">
-                <h3>Company</h3>
+                <h3>{{ _('Company') }}</h3>
                 <ul class="footer-links">
-                    <li><a href="#">Methodology</a></li>
-                    <li><a href="#">Services</a></li>
-                    <li><a href="#">Contact</a></li>
-                    <li><a href="#">Articles</a></li>
-                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">{{ _('Methodology') }}</a></li>
+                    <li><a href="#">{{ _('Services') }}</a></li>
+                    <li><a href="#">{{ _('Contact') }}</a></li>
+                    <li><a href="#">{{ _('Articles') }}</a></li>
+                    <li><a href="#">{{ _('FAQ') }}</a></li>
                 </ul>
             </div>
         </div>
         <div class="footer-bottom">
-            &copy; 2026 Video Model Analysis. All rights reserved.
+            &copy; {{ _('2026 Video Model Analysis. All rights reserved.') }}
         </div>
     </footer>
     
@@ -835,6 +931,24 @@
                     }
                 });
             });
+            
+            const languageBtn = document.getElementById('languageBtn');
+            const languageDropdown = document.getElementById('languageDropdown');
+            
+            if (languageBtn && languageDropdown) {
+                languageBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    languageDropdown.classList.toggle('open');
+                    languageBtn.classList.toggle('open');
+                });
+                
+                document.addEventListener('click', function(e) {
+                    if (!languageDropdown.contains(e.target) && !languageBtn.contains(e.target)) {
+                        languageDropdown.classList.remove('open');
+                        languageBtn.classList.remove('open');
+                    }
+                });
+            }
         });
     </script>
     {% block extra_js %}{% endblock %}

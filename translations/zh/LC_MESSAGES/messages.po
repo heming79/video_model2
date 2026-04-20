@@ -1,0 +1,362 @@
+# Chinese messages
+msgid ""
+msgstr ""
+"Project-Id-Version: Video Model Comparisons\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-04-18 00:00+0000\n"
+"PO-Revision-Date: 2026-04-18 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: Chinese\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+# Header and navigation
+msgid "Artificial Analysis"
+msgstr "Artificial Analysis"
+
+msgid "Admin"
+msgstr "管理后台"
+
+msgid "Video Arena"
+msgstr "视频竞技场"
+
+msgid "Text to Video Leaderboard"
+msgstr "文生视频排行榜"
+
+msgid "Image to Video Leaderboard"
+msgstr "图生视频排行榜"
+
+msgid "Compare Models"
+msgstr "模型对比"
+
+msgid "Compare Providers"
+msgstr "服务商对比"
+
+msgid "Text to Video"
+msgstr "文生视频"
+
+msgid "Image to Video"
+msgstr "图生视频"
+
+msgid "Text to Video (with Audio)"
+msgstr "文生视频（带音频）"
+
+msgid "Image to Video (with Audio)"
+msgstr "图生视频（带音频）"
+
+# Page titles
+msgid "Video Model Comparisons"
+msgstr "视频模型对比"
+
+msgid "Compare Models - Video Model Comparisons"
+msgstr "模型对比 - 视频模型对比"
+
+# Subtitles
+msgid "Compare quality ELO, speed, and pricing across video AI models and providers"
+msgstr "对比视频AI模型和服务商的质量ELO、速度和价格"
+
+msgid "Compare quality ELO, speed, and pricing across text to video, image to video, and audio-enabled video models"
+msgstr "对比文生视频、图生视频和支持音频的视频模型的质量ELO、速度和价格"
+
+# Stats grid
+msgid "Total Models"
+msgstr "模型总数"
+
+msgid "Total Providers"
+msgstr "服务商总数"
+
+msgid "Text to Video Models"
+msgstr "文生视频模型"
+
+msgid "Open Weight Models"
+msgstr "开源权重模型"
+
+# Section titles
+msgid "Compare Video Model APIs"
+msgstr "视频模型API对比"
+
+msgid "Compare quality ELO, speed, and pricing across text to video API providers"
+msgstr "对比文生视频API服务商的质量ELO、速度和价格"
+
+msgid "Detailed Analysis"
+msgstr "详细分析"
+
+msgid "Speed Analysis"
+msgstr "速度分析"
+
+# Chart titles
+msgid "Video Arena Quality ELO"
+msgstr "视频竞技场质量ELO"
+
+msgid "ELO scores from blind preference votes in our Video Arena."
+msgstr "ELO评分来自视频竞技场中的盲测偏好投票。"
+
+msgid "Price ($/min)"
+msgstr "价格（美元/分钟）"
+
+msgid "Quality vs. Price"
+msgstr "质量 vs 价格"
+
+msgid "Artificial Analysis Video Arena Quality ELO"
+msgstr "Artificial Analysis 视频竞技场质量ELO"
+
+msgid "API Generation Time"
+msgstr "API生成时间"
+
+msgid "Seconds to generate a 720p, 5s, 24fps video."
+msgstr "生成一个720p、5秒、24fps视频所需的秒数。"
+
+msgid "API Price"
+msgstr "API价格"
+
+msgid "USD per minute of video generation for a 720p, 5s, 24fps video."
+msgstr "生成一个720p、5秒、24fps视频每分钟的美元价格。"
+
+msgid "Quality vs. API Price"
+msgstr "质量 vs API价格"
+
+msgid "Quality vs. API Generation Time"
+msgstr "质量 vs API生成时间"
+
+msgid "API Generation Time, Variance"
+msgstr "API生成时间（方差）"
+
+msgid "API Generation Time, Over Time"
+msgstr "API生成时间（历史趋势）"
+
+msgid "Video models & providers compared: Veo 2, Hailuo 2.3, HunyuanVideo-1.5, Kling 3.0 1080p (Pro), Kling 3.0 720p (Standard), Kling 3.0 Omni 1080p (Pro), Kling 3.0 Omni 720p (Standard), LTX-2 Fast, and more."
+msgstr "对比的视频模型和服务商：Veo 2、海螺2.3、混元Video-1.5、可灵3.0 1080p（专业版）、可灵3.0 720p（标准版）、可灵3.0 Omni 1080p（专业版）、可灵3.0 Omni 720p（标准版）、LTX-2 Fast等。"
+
+# Buttons
+msgid "Copy link to this section"
+msgstr "复制此部分链接"
+
+msgid "Download chart as image"
+msgstr "下载图表为图片"
+
+# Leaderboard page
+msgid "Leaderboard - Video Model Comparisons"
+msgstr "排行榜 - 视频模型对比"
+
+msgid "Top AI Text to Video models ranked by ELO score"
+msgstr "按ELO评分排名的顶尖AI文生视频模型"
+
+msgid "Top AI Image to Video models ranked by ELO score"
+msgstr "按ELO评分排名的顶尖AI图生视频模型"
+
+msgid "Category:"
+msgstr "分类："
+
+msgid "No Audio"
+msgstr "无音频"
+
+msgid "With Audio"
+msgstr "带音频"
+
+msgid "Weights:"
+msgstr "权重："
+
+msgid "All"
+msgstr "全部"
+
+msgid "Open Weights"
+msgstr "开源权重"
+
+msgid "Search:"
+msgstr "搜索："
+
+msgid "Search models..."
+msgstr "搜索模型..."
+
+# Table headers
+msgid "Rank"
+msgstr "排名"
+
+msgid "Model"
+msgstr "模型"
+
+msgid "ELO Score"
+msgstr "ELO评分"
+
+msgid "Price ($/min)"
+msgstr "价格（美元/分钟）"
+
+msgid "Tags"
+msgstr "标签"
+
+# Tags
+msgid "Open"
+msgstr "开源"
+
+msgid "Audio"
+msgstr "音频"
+
+# FAQ
+msgid "Frequently Asked Questions"
+msgstr "常见问题"
+
+msgid "Which is the best Text to Video AI model?"
+msgstr "哪个是最好的文生视频AI模型？"
+
+msgid "Which is the best Image to Video AI model?"
+msgstr "哪个是最好的图生视频AI模型？"
+
+msgid "Which is the best Text to Video AI model with audio?"
+msgstr "哪个是最好的带音频的文生视频AI模型？"
+
+msgid "Which is the best Image to Video AI model with audio?"
+msgstr "哪个是最好的带音频的图生视频AI模型？"
+
+msgid "The top model based on ELO scores from our Video Arena is shown at the top of the leaderboard. ELO scores are derived from blind preference votes where users compare two videos generated from the same prompt without knowing which model produced each."
+msgstr "基于视频竞技场ELO评分的顶级模型显示在排行榜顶部。ELO评分来自盲测偏好投票，用户在不知道哪个模型生成的情况下比较两个由相同提示词生成的视频。"
+
+msgid "How are Text to Video models ranked?"
+msgstr "文生视频模型如何排名？"
+
+msgid "How are Image to Video models ranked?"
+msgstr "图生视频模型如何排名？"
+
+msgid "Models are ranked using an ELO rating system derived from user votes in blind comparisons in the Video Arena. Users compare two videos generated from the same text prompt without knowing which model produced each. This crowdsourced approach provides a more robust evaluation than traditional benchmarks."
+msgstr "模型使用ELO评分系统排名，该评分来自视频竞技场中用户盲测比较的投票。用户在不知道哪个模型生成的情况下比较两个由相同文本提示词生成的视频。这种众包方法比传统基准测试提供了更可靠的评估。"
+
+msgid "What is ELO score?"
+msgstr "什么是ELO评分？"
+
+msgid "ELO is a rating system originally developed for chess, adapted here for AI model comparisons. When a model wins a blind comparison (a user prefers its output over another), its ELO score increases, while the losing model's score decreases. The magnitude of the change depends on the relative ratings of the models before the comparison."
+msgstr "ELO是最初为国际象棋开发的评分系统，这里改编用于AI模型比较。当一个模型在盲测比较中获胜（用户更喜欢它的输出），它的ELO评分会增加，而失败模型的评分会减少。变化的幅度取决于比较前模型的相对评分。"
+
+# Footer
+msgid "Explore"
+msgstr "探索"
+
+msgid "LLM Leaderboard"
+msgstr "大语言模型排行榜"
+
+msgid "Image Arena"
+msgstr "图像竞技场"
+
+msgid "AI Agents"
+msgstr "AI代理"
+
+msgid "Company"
+msgstr "公司"
+
+msgid "Methodology"
+msgstr "方法论"
+
+msgid "Services"
+msgstr "服务"
+
+msgid "Contact"
+msgstr "联系我们"
+
+msgid "Articles"
+msgstr "文章"
+
+msgid "FAQ"
+msgstr "常见问题"
+
+# Language switcher
+msgid "Language"
+msgstr "语言"
+
+msgid "English"
+msgstr "English"
+
+msgid "中文"
+msgstr "中文"
+
+# Admin pages
+msgid "Login"
+msgstr "登录"
+
+msgid "Username"
+msgstr "用户名"
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Sign In"
+msgstr "登录"
+
+msgid "Please login to access the admin panel."
+msgstr "请登录以访问管理后台。"
+
+msgid "Admin Panel"
+msgstr "管理后台"
+
+msgid "Welcome to the admin panel."
+msgstr "欢迎使用管理后台。"
+
+msgid "Manage Users"
+msgstr "用户管理"
+
+msgid "Manage Models"
+msgstr "模型管理"
+
+msgid "Manage Leaderboard"
+msgstr "排行榜管理"
+
+msgid "View Stats"
+msgstr "查看统计"
+
+# Model selector
+msgid "15 of 26 models"
+msgstr "26个模型中已选15个"
+
+msgid "No models found"
+msgstr "未找到模型"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Select all"
+msgstr "全选"
+
+msgid "Reset (to default)"
+msgstr "重置（恢复默认）"
+
+# Loading messages
+msgid "No data available. Please run <code>python import_data.py</code> to load sample data."
+msgstr "暂无数据。请运行 <code>python import_data.py</code> 加载示例数据。"
+
+msgid "No data available for this chart."
+msgstr "此图表暂无数据。"
+
+msgid "No data available"
+msgstr "暂无数据"
+
+# Variance chart
+msgid "Variance"
+msgstr "方差"
+
+# Copy button messages
+msgid "Copied!"
+msgstr "已复制！"
+
+# Historical chart
+msgid "Historical Generation Time Trends"
+msgstr "生成时间历史趋势"
+
+msgid "Data visualization - Historical performance tracking"
+msgstr "数据可视化 - 历史性能追踪"
+
+msgid "Generation Time (s)"
+msgstr "生成时间（秒）"
+
+msgid "Time"
+msgstr "时间"
+
+# Copyright
+msgid "2026 Video Model Analysis. All rights reserved."
+msgstr "© 2026 视频模型分析。保留所有权利。"
+
+# Dynamic content used in templates
+msgid "(with Audio)"
+msgstr "（带音频）"
+
+msgid "(No Audio)"
+msgstr "（无音频）"

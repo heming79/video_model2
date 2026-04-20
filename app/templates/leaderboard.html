@@ -1,36 +1,42 @@
 {% extends "base.html" %}
 
 {% block title %}
-{% if category == 't2v' %}Text to Video{% else %}Image to Video{% endif %} Leaderboard - Video Model Comparisons
+{% if category == 't2v' %}{{ _('Text to Video') }}{% else %}{{ _('Image to Video') }}{% endif %} {{ _('Leaderboard') }} - {{ _('Video Model Comparisons') }}
 {% endblock %}
 
 {% block content %}
 <h1 class="page-title">
-    {% if category == 't2v' %}Text to Video{% else %}Image to Video{% endif %} Leaderboard
-    {% if with_audio %}(with Audio){% else %}(No Audio){% endif %}
+    {% if category == 't2v' %}{{ _('Text to Video') }}{% else %}{{ _('Image to Video') }}{% endif %} {{ _('Leaderboard') }}
+    {% if with_audio %}{{ _('(with Audio)') }}{% else %}{{ _('(No Audio)') }}{% endif %}
 </h1>
-<p class="page-subtitle">Top AI {% if category == 't2v' %}Text to Video{% else %}Image to Video{% endif %} models ranked by ELO score</p>
+<p class="page-subtitle">
+    {% if category == 't2v' %}
+        {{ _('Top AI Text to Video models ranked by ELO score') }}
+    {% else %}
+        {{ _('Top AI Image to Video models ranked by ELO score') }}
+    {% endif %}
+</p>
 
 <div class="filters">
     <div class="filter-group">
-        <label>Category:</label>
+        <label>{{ _('Category') }}:</label>
         <div class="radio-group">
-            <div class="radio-option {% if not with_audio %}selected{% endif %}" data-audio="false">No Audio</div>
-            <div class="radio-option {% if with_audio %}selected{% endif %}" data-audio="true">With Audio</div>
+            <div class="radio-option {% if not with_audio %}selected{% endif %}" data-audio="false">{{ _('No Audio') }}</div>
+            <div class="radio-option {% if with_audio %}selected{% endif %}" data-audio="true">{{ _('With Audio') }}</div>
         </div>
     </div>
     
     <div class="filter-group">
-        <label>Weights:</label>
+        <label>{{ _('Weights') }}:</label>
         <div class="radio-group">
-            <div class="radio-option selected" data-weights="all">All</div>
-            <div class="radio-option" data-weights="open">Open Weights</div>
+            <div class="radio-option selected" data-weights="all">{{ _('All') }}</div>
+            <div class="radio-option" data-weights="open">{{ _('Open Weights') }}</div>
         </div>
     </div>
     
     <div class="filter-group">
-        <label>Search:</label>
-        <input type="text" id="search-input" placeholder="Search models...">
+        <label>{{ _('Search') }}:</label>
+        <input type="text" id="search-input" placeholder="{{ _('Search models...') }}">
     </div>
 </div>
 
@@ -38,11 +44,11 @@
     <table class="leaderboard-table">
         <thead>
             <tr>
-                <th>Rank</th>
-                <th>Model</th>
-                <th>ELO Score</th>
-                <th>Price ($/min)</th>
-                <th>Tags</th>
+                <th>{{ _('Rank') }}</th>
+                <th>{{ _('Model') }}</th>
+                <th>{{ _('ELO Score') }}</th>
+                <th>{{ _('Price ($/min)') }}</th>
+                <th>{{ _('Tags') }}</th>
             </tr>
         </thead>
         <tbody id="leaderboard-body">
@@ -58,35 +64,51 @@
 </div>
 
 <div class="faq-section">
-    <div class="section-title">Frequently Asked Questions</div>
+    <div class="section-title">{{ _('Frequently Asked Questions') }}</div>
     
     <div class="faq-item">
         <div class="faq-question">
-            <span>Which is the best {% if category == 't2v' %}Text to Video{% else %}Image to Video{% endif %} AI model{% if with_audio %} with audio{% endif %}?</span>
+            <span>
+                {% if category == 't2v' and not with_audio %}
+                    {{ _('Which is the best Text to Video AI model?') }}
+                {% elif category == 'i2v' and not with_audio %}
+                    {{ _('Which is the best Image to Video AI model?') }}
+                {% elif category == 't2v' and with_audio %}
+                    {{ _('Which is the best Text to Video AI model with audio?') }}
+                {% else %}
+                    {{ _('Which is the best Image to Video AI model with audio?') }}
+                {% endif %}
+            </span>
             <span>+</span>
         </div>
         <div class="faq-answer" style="display: none;">
-            The top model based on ELO scores from our Video Arena is shown at the top of the leaderboard. ELO scores are derived from blind preference votes where users compare two videos generated from the same prompt without knowing which model produced each.
+            {{ _('The top model based on ELO scores from our Video Arena is shown at the top of the leaderboard. ELO scores are derived from blind preference votes where users compare two videos generated from the same prompt without knowing which model produced each.') }}
         </div>
     </div>
     
     <div class="faq-item">
         <div class="faq-question">
-            <span>How are {% if category == 't2v' %}Text to Video{% else %}Image to Video{% endif %} models ranked?</span>
+            <span>
+                {% if category == 't2v' %}
+                    {{ _('How are Text to Video models ranked?') }}
+                {% else %}
+                    {{ _('How are Image to Video models ranked?') }}
+                {% endif %}
+            </span>
             <span>+</span>
         </div>
         <div class="faq-answer" style="display: none;">
-            Models are ranked using an ELO rating system derived from user votes in blind comparisons in the Video Arena. Users compare two videos generated from the same text prompt without knowing which model produced each. This crowdsourced approach provides a more robust evaluation than traditional benchmarks.
+            {{ _('Models are ranked using an ELO rating system derived from user votes in blind comparisons in the Video Arena. Users compare two videos generated from the same text prompt without knowing which model produced each. This crowdsourced approach provides a more robust evaluation than traditional benchmarks.') }}
         </div>
     </div>
     
     <div class="faq-item">
         <div class="faq-question">
-            <span>What is ELO score?</span>
+            <span>{{ _('What is ELO score?') }}</span>
             <span>+</span>
         </div>
         <div class="faq-answer" style="display: none;">
-            ELO is a rating system originally developed for chess, adapted here for AI model comparisons. When a model wins a blind comparison (a user prefers its output over another), its ELO score increases, while the losing model's score decreases. The magnitude of the change depends on the relative ratings of the models before the comparison.
+            {{ _('ELO is a rating system originally developed for chess, adapted here for AI model comparisons. When a model wins a blind comparison (a user prefers its output over another), its ELO score increases, while the losing model\'s score decreases. The magnitude of the change depends on the relative ratings of the models before the comparison.') }}
         </div>
     </div>
 </div>
@@ -167,8 +189,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const color = providerColors[providerName] || '#6b7280';
             
             const tags = [];
-            if (model.is_open_weight) tags.push('<span class="tag tag-open">Open</span>');
-            if (model.supports_audio) tags.push('<span class="tag tag-audio">Audio</span>');
+            if (model.is_open_weight) tags.push(`<span class="tag tag-open">{{ _('Open') }}</span>`);
+            if (model.supports_audio) tags.push(`<span class="tag tag-audio">{{ _('Audio') }}</span>`);
             
             return `
                 <tr>

@@ -1,11 +1,18 @@
-from flask import Flask
+from flask import Flask, request, session
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from flask_login import LoginManager
+from flask_babel import Babel
 from config import config
 
 db = SQLAlchemy()
 login_manager = LoginManager()
+babel = Babel()
+
+def get_locale():
+    if 'language' in session:
+        return session['language']
+    return request.accept_languages.best_match(['en', 'zh']) or 'en'
 
 def create_app(config_name='default'):
     app = Flask(__name__)
@@ -16,6 +23,12 @@ def create_app(config_name='default'):
     login_manager.init_app(app)
     login_manager.login_view = 'admin_bp.login'
     login_manager.login_message = '请先登录以访问此页面。'
+    
+    babel.init_app(app, locale_selector=get_locale)
+    
+    @app.context_processor
+    def inject_language():
+        return dict(current_language=session.get('language', 'en'))
     
     from app.models import User
     
