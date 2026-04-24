@@ -1,4 +1,5 @@
-from flask import render_template, request, jsonify
+from flask import render_template, request, jsonify, session, redirect, url_for
+from flask_babel import _
 from app.main import main_bp
 from app import db
 from app.models import Model, Provider, LeaderboardEntry
@@ -20,3 +21,10 @@ def leaderboard(category):
 @main_bp.route('/compare')
 def compare():
     return render_template('compare.html')
+
+@main_bp.route('/language/<lang>')
+def set_language(lang):
+    if lang in ['en', 'zh']:
+        session['language'] = lang
+    referrer = request.referrer or url_for('main.index')
+    return redirect(referrer)

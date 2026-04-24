@@ -1,52 +1,52 @@
 {% extends "base.html" %}
 
-{% block title %}Video Model Comparisons{% endblock %}
+{% block title %}{{ _('Video Model Comparisons') }}{% endblock %}
 
 {% block content %}
-<h1 class="page-title">Video Model Comparisons</h1>
-<p class="page-subtitle">Compare quality ELO, speed, and pricing across video AI models and providers</p>
+<h1 class="page-title">{{ _('Video Model Comparisons') }}</h1>
+<p class="page-subtitle">{{ _('Compare quality ELO, speed, and pricing across video AI models and providers') }}</p>
 
 <div class="stats-grid">
     <div class="stat-card">
         <div class="stat-value" id="total-models">--</div>
-        <div class="stat-label">Total Models</div>
+        <div class="stat-label">{{ _('Total Models') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-value" id="total-providers">--</div>
-        <div class="stat-label">Total Providers</div>
+        <div class="stat-label">{{ _('Total Providers') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-value" id="t2v-models">--</div>
-        <div class="stat-label">Text to Video Models</div>
+        <div class="stat-label">{{ _('Text to Video Models') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-value" id="open-weight-models">--</div>
-        <div class="stat-label">Open Weight Models</div>
+        <div class="stat-label">{{ _('Open Weight Models') }}</div>
     </div>
 </div>
 
-<div class="section-title">Compare Models</div>
-<p class="page-subtitle" style="margin-bottom: 1rem;">Compare quality ELO, speed, and pricing across text to video, image to video, and audio-enabled video models</p>
+<div class="section-title">{{ _('Compare Models') }}</div>
+<p class="page-subtitle" style="margin-bottom: 1rem;">{{ _('Compare quality ELO, speed, and pricing across text to video, image to video, and audio-enabled video models') }}</p>
 
 <div class="category-tabs" style="margin: 1.5rem 0;">
-    <a href="#" class="category-tab active" data-category="t2v" data-audio="false">Text to Video</a>
-    <a href="#" class="category-tab" data-category="i2v" data-audio="false">Image to Video</a>
-    <a href="#" class="category-tab" data-category="t2v" data-audio="true">Text to Video (with Audio)</a>
-    <a href="#" class="category-tab" data-category="i2v" data-audio="true">Image to Video (with Audio)</a>
+    <a href="#" class="category-tab active" data-category="t2v" data-audio="false">{{ _('Text to Video') }}</a>
+    <a href="#" class="category-tab" data-category="i2v" data-audio="false">{{ _('Image to Video') }}</a>
+    <a href="#" class="category-tab" data-category="t2v" data-audio="true">{{ _('Text to Video (with Audio)') }}</a>
+    <a href="#" class="category-tab" data-category="i2v" data-audio="true">{{ _('Image to Video (with Audio)') }}</a>
 </div>
 
 <div id="chart-section">
     <div class="chart-container">
         <div class="chart-header">
             <div>
-                <div class="chart-title">Video Arena Quality ELO</div>
+                <div class="chart-title">{{ _('Video Arena Quality ELO') }}</div>
                 <p style="color: #6b7280; font-size: 0.875rem;">
-                    ELO scores from blind preference votes in our Video Arena.
+                    {{ _('ELO scores from blind preference votes in our Video Arena.') }}
                 </p>
             </div>
             <div class="chart-controls">
-                <button class="btn" id="copy-link-btn">Copy link to this section</button>
-                <button class="btn" id="download-btn">Download chart as image</button>
+                <button class="btn" id="copy-link-btn">{{ _('Copy link to this section') }}</button>
+                <button class="btn" id="download-btn">{{ _('Download chart as image') }}</button>
             </div>
         </div>
         <div id="elo-chart" class="bar-chart">
@@ -58,7 +58,7 @@
 
     <div class="chart-container">
         <div class="chart-header">
-            <div class="chart-title">Price ($/min)</div>
+            <div class="chart-title">{{ _('Price ($/min)') }}</div>
         </div>
         <div id="price-chart" class="bar-chart">
             <div class="loading">
@@ -69,7 +69,7 @@
 
     <div class="chart-container">
         <div class="chart-header">
-            <div class="chart-title">Quality vs. Price</div>
+            <div class="chart-title">{{ _('Quality vs. Price') }}</div>
         </div>
         <div id="quality-price-chart" style="height: 400px; position: relative;">
             <div class="loading">
@@ -79,12 +79,12 @@
     </div>
 </div>
 
-<div class="section-title">Compare Video Model APIs</div>
-<p class="page-subtitle" style="margin-bottom: 1rem;">Compare quality ELO, speed, and pricing across text to video API providers</p>
+<div class="section-title">{{ _('Compare Video Model APIs') }}</div>
+<p class="page-subtitle" style="margin-bottom: 1rem;">{{ _('Compare quality ELO, speed, and pricing across text to video API providers') }}</p>
 
 <div class="chart-container">
     <div class="chart-header">
-        <div class="chart-title">Artificial Analysis Video Arena Quality ELO</div>
+        <div class="chart-title">{{ _('Artificial Analysis Video Arena Quality ELO') }}</div>
     </div>
     <div id="api-elo-chart" class="bar-chart">
         <div class="loading">
@@ -95,9 +95,9 @@
 
 <div class="chart-container">
     <div class="chart-header">
-        <div class="chart-title">API Generation Time</div>
+        <div class="chart-title">{{ _('API Generation Time') }}</div>
         <p style="color: #6b7280; font-size: 0.875rem;">
-            Seconds to generate a 720p, 5s, 24fps video.
+            {{ _('Seconds to generate a 720p, 5s, 24fps video.') }}
         </p>
     </div>
     <div id="generation-time-chart" class="bar-chart">
@@ -109,9 +109,9 @@
 
 <div class="chart-container">
     <div class="chart-header">
-        <div class="chart-title">API Price</div>
+        <div class="chart-title">{{ _('API Price') }}</div>
         <p style="color: #6b7280; font-size: 0.875rem;">
-            USD per minute of video generation for a 720p, 5s, 24fps video.
+            {{ _('USD per minute of video generation for a 720p, 5s, 24fps video.') }}
         </p>
     </div>
     <div id="api-price-chart" class="bar-chart">
@@ -121,11 +121,11 @@
     </div>
 </div>
 
-<div class="section-title">Detailed Analysis</div>
+<div class="section-title">{{ _('Detailed Analysis') }}</div>
 
 <div class="chart-container">
     <div class="chart-header">
-        <div class="chart-title">Quality vs. API Price</div>
+        <div class="chart-title">{{ _('Quality vs. API Price') }}</div>
     </div>
     <div id="quality-api-price-chart" style="height: 400px; position: relative;">
         <div class="loading">
@@ -136,7 +136,7 @@
 
 <div class="chart-container">
     <div class="chart-header">
-        <div class="chart-title">Quality vs. API Generation Time</div>
+        <div class="chart-title">{{ _('Quality vs. API Generation Time') }}</div>
     </div>
     <div id="quality-time-chart" style="height: 400px; position: relative;">
         <div class="loading">
@@ -145,11 +145,11 @@
     </div>
 </div>
 
-<div class="section-title">Speed Analysis</div>
+<div class="section-title">{{ _('Speed Analysis') }}</div>
 
 <div class="chart-container">
     <div class="chart-header">
-        <div class="chart-title">API Generation Time, Variance</div>
+        <div class="chart-title">{{ _('API Generation Time, Variance') }}</div>
     </div>
     <div id="variance-chart" class="bar-chart">
         <div class="loading">
