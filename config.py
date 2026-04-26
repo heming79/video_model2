@@ -16,13 +16,18 @@ class Config:
         'zh': '中文'
     }
     
+    DB_TYPE = os.getenv('DB_TYPE', 'mysql')  # mysql 或 postgresql
     DB_HOST = os.getenv('DB_HOST', 'localhost')
-    DB_PORT = os.getenv('DB_PORT', '3306')
+    DB_PORT = os.getenv('DB_PORT', '3306' if DB_TYPE == 'mysql' else '5432')
     DB_USER = os.getenv('DB_USER', 'model_analyze')
     DB_PASSWORD = os.getenv('DB_PASSWORD', 'model_anal2026yze')
     DB_NAME = os.getenv('DB_NAME', 'model_analyze')
     
-    SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4"
+    if DB_TYPE == 'mysql':
+        SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4"
+    else:
+        SQLALCHEMY_DATABASE_URI = f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ECHO = False
     

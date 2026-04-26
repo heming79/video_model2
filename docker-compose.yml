@@ -1,26 +1,22 @@
 version: '3.8'
 
 services:
-  mysql:
-    image: mysql:8.0.35
-    container_name: video_model_mysql
+  postgres:
+    image: postgres:15-alpine
+    container_name: video_model_postgres
     environment:
-      MYSQL_ROOT_PASSWORD: root_password_2026
-      MYSQL_DATABASE: model_analyze
-      MYSQL_USER: model_analyze
-      MYSQL_PASSWORD: model_anal2026yze
+      POSTGRES_USER: model_analyze
+      POSTGRES_PASSWORD: model_anal2026yze
+      POSTGRES_DB: model_analyze
     ports:
-      - "3306:3306"
+      - "5433:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./docker/mysql/init:/docker-entrypoint-initdb.d
-    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_password_2026"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U model_analyze -d model_analyze"]
+      interval: 5s
       timeout: 5s
       retries: 5
-    restart: unless-stopped
 
 volumes:
-  mysql_data:
+  postgres_data:
